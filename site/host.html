@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <title>Host Controls</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="player host">
+  <header>
+    <div class="brand" id="brand">Christmas <span>Trivia</span></div>
+    <div class="chip">Host controls</div>
+  </header>
+
+  <main class="card">
+    <!-- PIN -->
+    <section id="vPin">
+      <img class="art" src="img/computer-hat.svg" alt="">
+      <h1 class="center">Host sign-in</h1>
+      <p class="sub center">Enter the Host PIN. It starts as <b>1225</b>. You can change it from the controls.</p>
+      <form id="pinForm" autocomplete="off">
+        <label for="pinInput">Host PIN</label>
+        <input type="text" id="pinInput" required autocapitalize="off">
+        <button class="btn" id="pinBtn" type="submit">Open controls</button>
+      </form>
+      <div class="notice hidden" id="pinMsg"></div>
+    </section>
+
+    <!-- Controls -->
+    <section id="vControls" class="hidden">
+      <div class="progress"><span id="hCount"></span><span class="pill" id="hPhase"></span></div>
+
+      <div class="stats">
+        <div><b id="hPlayers">0</b><span>players</span></div>
+        <div><b id="hAnswered">0</b><span>answered</span></div>
+        <div><b id="hCorrect">–</b><span>correct</span></div>
+      </div>
+      <div class="bar"><div id="hBar"></div></div>
+
+      <div id="hLobby" class="center hidden">
+        <img class="art" src="img/elf-laptop.svg" alt="">
+        <p class="sub">Players are joining. Start when everyone's in. Question 1 will appear on every phone instantly.</p>
+      </div>
+
+      <div id="hQuestion" class="hidden">
+        <h2 id="hText"></h2>
+        <div class="options" id="hOptions"></div>
+      </div>
+
+      <div id="hEnded" class="center hidden">
+        <img class="art" src="img/elf-monitor.svg" alt="">
+        <h2>Game over 🎉</h2>
+        <p class="sub">The winner is on the big screen. To play again, use <b>Reset game</b> below.</p>
+      </div>
+
+      <button class="btn" id="mainBtn"></button>
+      <p class="sub small center hidden" id="nextUp"></p>
+      <div class="row-btns">
+        <button class="link hidden" id="reopenBtn">↩ Re-open answers</button>
+        <button class="link hidden" id="endBtn">End game now</button>
+      </div>
+      <div class="notice hidden" id="hMsg"></div>
+
+      <div class="host-tools">
+        <button id="editBtn">✏️ Edit questions</button>
+        <button id="pinChangeBtn">🔑 Change PIN</button>
+        <button id="resetBtn" class="danger">🔄 Reset game</button>
+      </div>
+      <div class="host-links">
+        <a href="leaderboard.html" target="_blank">Open leaderboard ↗</a>
+        <a href="./" target="_blank">Open player page ↗</a>
+      </div>
+    </section>
+
+    <!-- Question editor -->
+    <section id="vEditor" class="hidden editor">
+      <h2>Questions</h2>
+      <p class="sub small" style="margin:0">Tap a letter to mark the correct answer. C and D are optional. You can only change questions before the game starts or after a reset.</p>
+      <div id="qList"></div>
+      <button class="btn ghost" id="addQBtn" style="margin-top:12px">+ Add a question</button>
+      <div class="notice hidden" id="edMsg"></div>
+      <div class="editor-bar">
+        <button class="btn ghost" id="edCancel">Cancel</button>
+        <button class="btn" id="edSave">Save questions</button>
+      </div>
+    </section>
+  </main>
+  <div class="err hidden" id="conn">Reconnecting…</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="api.js"></script>
+<script>
+(function () {
+  const cfg = window.TRIVIA_CONFIG;
+  const api = window.TriviaApi;
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  document.title = cfg.TITLE + ' — Host';
+  $('brand').innerHTML = esc(cfg.TITLE).replace(/(\S+)$/, '<span>$1</span>');
+
+  let pin = sessionStorage.getItem('gmetHostPin') || '';
+  let H = null;       // latest host status
+  let busy = false;
+  let timer = null;
+  let actions = 0;    // bumps on every click, so a status check that started earlier can't undo it on screen
+  let view = 'pin';
+
+  function setView(v) {
+    view = v;
+    $('vPin').classList.toggle('hidden', v !== 'pin');
+    $('vControls').classList.toggle('hidden', v !== 'controls');
+    $('vEditor').classList.toggle('hidden', v !== 'editor');
+    window.scrollTo(0, 0);
+  }
+
+  async function call(fn, args) {
+    const res = await api.rpc(fn, Object.assign({ p_pin: pin }, args || {}));
+    if (res && res.badPin) { sessionStorage.removeItem('gmetHostPin'); pin = ''; showPin('That PIN didn\'t match.'); throw new Error('pin'); }
+    return res;
+  }
+
+  async function status() {
+    const startedAt = actions;
+    const res = await call('host_status');
+    if (res.ok && startedAt === actions && !busy) { H = res; if (view === 'controls') render(); }
+    return res;
+  }
+
+  function showPin(msg) {
+    setView('pin');
+    $('pinMsg').textContent = msg || ''; $('pinMsg').classList.toggle('hidden', !msg);
+    clearTimeout(timer);
+  }
+
+  $('pinForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    pin = $('pinInput').value.trim();
+    $('pinBtn').disabled = true;
+    try {
+      const res = await status();
+      if (res.ok) { sessionStorage.setItem('gmetHostPin', pin); setView('controls'); render(); loop(); }
+    } catch (err) {
+      if (err.message !== 'pin') showPin('Couldn\'t reach the game. Check config.js and try again.');
+    }
+    $('pinBtn').disabled = false;
+  });
+
+  // The host screen checks the answer count every 1.5 seconds.
+  async function loop() {
+    clearTimeout(timer);
+    try { await status(); $('conn').classList.add('hidden'); }
+    catch (e) { if (e.message === 'pin') return; $('conn').classList.remove('hidden'); }
+    timer = setTimeout(loop, 1500);
+  }
+
+  function render() {
+    const h = H;
+    if (!h) return;
+    const phaseLabel = { lobby: 'Lobby', open: 'Answers open', revealed: 'Answer revealed', ended: 'Game over' }[h.phase];
+    $('hPhase').textContent = phaseLabel;
+    $('hPhase').className = 'pill ' + (h.phase === 'open' ? 'open' : 'closed');
+    $('hCount').textContent = h.q && h.phase !== 'ended' ? 'Question ' + h.q + ' of ' + h.total : h.total + ' questions ready';
+    $('hPlayers').textContent = h.players;
+    $('hAnswered').textContent = h.q && h.phase !== 'ended' ? h.answered : '–';
+    $('hCorrect').textContent = h.q && h.phase === 'revealed' ? h.correctCount : '–';
+    $('hBar').style.width = (h.players && h.q ? Math.min(100, h.answered / h.players * 100) : 0) + '%';
+
+    $('hLobby').classList.toggle('hidden', h.phase !== 'lobby');
+    $('hEnded').classList.toggle('hidden', h.phase !== 'ended');
+    const showQ = h.question && (h.phase === 'open' || h.phase === 'revealed');
+    $('hQuestion').classList.toggle('hidden', !showQ);
+    if (showQ) {
+      $('hText').textContent = h.question.text;
+      $('hOptions').innerHTML = (h.question.options || []).map(o =>
+        '<div class="opt' + (o.letter === h.question.correct ? ' correct' : ' dim') + '"><span class="letter">' + o.letter + '</span><span>' + esc(o.text) +
+        (o.letter === h.question.correct ? ' <em>(correct)</em>' : '') + '</span></div>').join('');
+    }
+
+    const main = $('mainBtn');
+    main.classList.remove('hidden', 'secondary');
+    main.disabled = busy;
+    if (h.phase === 'lobby') { main.textContent = h.total ? '▶ Start game: show Question 1' : 'Add questions first'; main.dataset.cmd = 'start'; main.disabled = busy || !h.total; }
+    else if (h.phase === 'open') { main.textContent = '🔒 Close answers & reveal'; main.dataset.cmd = 'reveal'; }
+    else if (h.phase === 'revealed') {
+      main.textContent = h.q >= h.total ? '🏆 Finish game & show winner' : 'Next: show Question ' + (h.q + 1) + ' →';
+      main.dataset.cmd = 'next';
+      main.classList.add('secondary');
+    }
+    else main.classList.add('hidden');
+
+    $('nextUp').classList.toggle('hidden', !(h.phase === 'revealed' && h.next));
+    if (h.next) $('nextUp').textContent = 'Up next: ' + h.next.text;
+    $('reopenBtn').classList.toggle('hidden', h.phase !== 'revealed');
+    $('endBtn').classList.toggle('hidden', h.phase === 'ended' || h.phase === 'lobby');
+    $('editBtn').classList.toggle('hidden', !(h.phase === 'lobby' || h.phase === 'ended'));
+  }
+
+  async function act(cmd) {
+    if (busy || !H) return;
+    const before = H;
+    actions++;
+    busy = true; render();
+    $('hMsg').classList.add('hidden');
+    try {
+      const res = await call('host_action', { p_cmd: cmd, p_from_q: before.q, p_from_phase: before.phase });
+      if (res.ok) H = res;
+    } catch (e) {
+      if (e.message === 'pin') { busy = false; return; }
+      $('hMsg').textContent = 'That didn\'t go through. Try again.'; $('hMsg').classList.remove('hidden');
+    }
+    busy = false; render();
+  }
+
+  $('mainBtn').addEventListener('click', () => act($('mainBtn').dataset.cmd));
+  $('reopenBtn').addEventListener('click', () => act('reopen'));
+  $('endBtn').addEventListener('click', () => { if (confirm('End the game now? Only revealed questions count toward the final scores.')) act('end'); });
+  document.addEventListener('keydown', e => {   // space bar or → = main button (handy with a clicker)
+    if (view !== 'controls' || e.target.matches('input, textarea')) return;
+    if (e.key === ' ' || e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); if (!$('mainBtn').classList.contains('hidden') && !$('mainBtn').disabled) $('mainBtn').click(); }
+  });
+
+  $('resetBtn').addEventListener('click', async () => {
+    if (!confirm('Reset the game? This removes every player and answer and goes back to the lobby. Questions are kept. Phones start over automatically.')) return;
+    actions++; busy = true;
+    try { const res = await call('host_reset'); if (res.ok) H = res; }
+    catch (e) { if (e.message !== 'pin') alert('Reset didn\'t go through. Try again.'); }
+    busy = false; render();
+  });
+
+  $('pinChangeBtn').addEventListener('click', async () => {
+    const np = prompt('New Host PIN (at least 4 characters). A word works better than a number, e.g. "snowman42".');
+    if (!np) return;
+    try {
+      const res = await call('host_set_pin', { p_new_pin: np });
+      if (!res.ok) return alert(res.error);
+      pin = np.trim(); sessionStorage.setItem('gmetHostPin', pin);
+      alert('PIN changed.');
+    } catch (e) { if (e.message !== 'pin') alert('Couldn\'t change the PIN. Try again.'); }
+  });
+
+  // ---------- Question editor ----------
+  let draft = [];
+  function qCard(q, i) {
+    const letters = ['A', 'B', 'C', 'D'];
+    return '<div class="qedit" data-i="' + i + '">' +
+      '<div class="qhead"><span>Question ' + (i + 1) + '</span><button data-del="' + i + '">Remove</button></div>' +
+      '<textarea data-f="text" placeholder="Question">' + esc(q.text) + '</textarea>' +
+      '<div class="ans">' + letters.map(L =>
+        '<label title="Mark ' + L + ' correct"><input type="radio" name="c' + i + '" value="' + L + '"' + (q.correct === L ? ' checked' : '') + '>' + L + '</label>' +
+        '<input type="text" data-f="' + L.toLowerCase() + '" value="' + esc(q[L.toLowerCase()]) + '" placeholder="Answer ' + L + (L > 'B' ? ' (optional)' : '') + '">').join('') +
+      '</div></div>';
+  }
+  function readDraft() {
+    draft = [...document.querySelectorAll('#qList .qedit')].map(el => {
+      const o = {};
+      el.querySelectorAll('[data-f]').forEach(f => o[f.dataset.f] = f.value);
+      const c = el.querySelector('input[type=radio]:checked');
+      o.correct = c ? c.value : '';
+      return o;
+    });
+  }
+  function drawDraft() { $('qList').innerHTML = draft.map(qCard).join(''); }
+
+  $('editBtn').addEventListener('click', async () => {
+    try {
+      const res = await call('host_get_questions');
+      draft = res.questions || [];
+      drawDraft(); $('edMsg').classList.add('hidden');
+      clearTimeout(timer); setView('editor');
+    } catch (e) { if (e.message !== 'pin') alert('Couldn\'t load the questions. Try again.'); }
+  });
+  $('addQBtn').addEventListener('click', () => {
+    readDraft(); draft.push({ text: '', a: '', b: '', c: '', d: '', correct: '' }); drawDraft();
+    const cards = document.querySelectorAll('#qList .qedit'); cards[cards.length - 1].querySelector('textarea').focus();
+  });
+  $('qList').addEventListener('click', e => {
+    const d = e.target.dataset.del;
+    if (d === undefined) return;
+    readDraft();
+    if (draft[d].text && !confirm('Remove question ' + (+d + 1) + '?')) return;
+    draft.splice(+d, 1); drawDraft();
+  });
+  $('edCancel').addEventListener('click', () => { setView('controls'); loop(); });
+  $('edSave').addEventListener('click', async () => {
+    readDraft();
+    $('edSave').disabled = true; $('edMsg').classList.add('hidden');
+    try {
+      const res = await call('host_save_questions', { p_questions: draft });
+      if (!res.ok) { $('edMsg').textContent = res.error; $('edMsg').classList.remove('hidden'); }
+      else { setView('controls'); loop(); }
+    } catch (e) {
+      if (e.message !== 'pin') { $('edMsg').textContent = 'Couldn\'t save. Try again.'; $('edMsg').classList.remove('hidden'); }
+    }
+    $('edSave').disabled = false;
+  });
+
+  if (!api.isConfigured()) showPin('This site isn\'t connected yet. Add your Supabase URL and key to config.js.');
+  else if (pin) { setView('controls'); loop(); }
+})();
+</script>
+</body>
+</html>
