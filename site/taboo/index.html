@@ -280,7 +280,6 @@
 (function () {
   const ROUND_SECONDS = Number(new URLSearchParams(location.search).get('seconds')) || 120;   // 2 minutes (add ?seconds=40 to the address to practise)
   const HURRY_AT = 30;         // last 30 seconds get big and bright
-  const WIN_SCORE = 6;         // reaching this ends the round early
   const STORE_KEY = 'gmetTabooRounds';
 
   const $ = id => document.getElementById(id);
@@ -377,7 +376,7 @@
     $('nopeBtn').disabled = true; $('passBtn').disabled = true;
     rounds.push({ name: roundName, score: score, at: Date.now() });
     saveRounds(); drawRounds();
-    $('kicker').textContent = won ? '🎉 ' + WIN_SCORE + ' points! Round won! 🎉' : "⏰ Time's up! ⏰";
+    $('kicker').textContent = "⏰ Time's up! ⏰";
     $('finalName').textContent = roundName;
     $('finalScore').textContent = score;
     $('finalUnit').textContent = score === 1 ? 'point this round' : 'points this round';
@@ -417,12 +416,6 @@
     score++;
     const s = $('score'); s.textContent = score;
     s.classList.remove('bump'); void s.offsetWidth; s.classList.add('bump');
-    if (score >= WIN_SCORE) {
-      // stop the clock and the buttons now, then celebrate once the trumpet finishes
-      cancelAnimationFrame(raf);
-      $('nopeBtn').disabled = true; $('passBtn').disabled = true;
-      setTimeout(() => finish(true), 900);
-    }
   }
 
   $('startBtn').addEventListener('click', start);
