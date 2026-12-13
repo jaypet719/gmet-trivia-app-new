@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Springs Studio Christmas Taboo</title>
+  <meta name="claude:search" content="A Christmas-themed scorekeeper and countdown timer for a game of Taboo, shown on a big screen. The host starts a 3-minute round, taps Nope for a buzzer or Pass for a trumpet and a point, and the clock grows bright in the last 30 seconds. At time's up it plays applause, shows the round score and offers a new game. Pine green with red, gold and cartoon elves.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" href="../img/yeti-icon.png">
+  <style>
+    :root {
+      --pine: #33006F; --pine-2: #45108A; --pine-3: #5B23A8;
+      --berry: #b3202a; --berry-2: #d43a43; --gold: #7CC242; --gold-soft: #EAF5DC;
+      --cream: #EEE7F8; --ink: #232328; --muted: #6B6A75; --line: #DED4EE;
+      --display: 'Montserrat', system-ui, sans-serif;
+      --body: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+    body {
+      font-family: var(--body); color: #fff; overflow: hidden;
+      background:
+        radial-gradient(circle at 85% -10%, rgba(124,194,66,.22), transparent 45%),
+        radial-gradient(circle at -10% 110%, rgba(255,255,255,.14), transparent 50%),
+        linear-gradient(160deg, #7447BD 0%, #5A2BA3 50%, #46168F 100%);
+      display: flex; flex-direction: column; padding: 2.5vh 3vw;
+    }
+    button { font: inherit; cursor: pointer; }
+    .hidden { display: none !important; }
+
+    /* ---------- header ---------- */
+    header { display: flex; align-items: center; gap: 22px; }
+    header .art { height: clamp(80px, 11vh, 140px); filter: drop-shadow(0 6px 14px rgba(0,0,0,.25)); }
+    header .titles { flex: 1; min-width: 0; }
+    h1 { font-family: var(--display); font-size: clamp(30px, 4vw, 62px); margin: 0; line-height: 1.05; }
+    h1 span { color: var(--gold); }
+    .meta { color: rgba(255,255,255,.78); font-size: clamp(15px, 1.4vw, 22px); margin-top: 6px; }
+    .rules-link {
+      display: inline-flex; align-items: center; gap: 8px; text-decoration: none; white-space: nowrap;
+      background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.25); color: #fff;
+      border-radius: 999px; padding: 12px 22px; font-weight: 700; font-size: clamp(15px, 1.3vw, 20px);
+    }
+    .rules-link:hover { background: rgba(255,255,255,.2); }
+    .rules-link:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+
+    /* ---------- stage ---------- */
+    main { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr minmax(220px, 24vw); gap: 2.5vw; margin-top: 2vh; }
+    .stage { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 0; }
+
+    .clock {
+      position: relative; width: min(100%, 860px); text-align: center;
+      background: linear-gradient(180deg, #c8282f, #8f1820);
+      border-radius: 34px; padding: 22px;
+      box-shadow: 0 20px 60px rgba(0,0,0,.35), inset 0 2px 0 rgba(255,255,255,.25);
+    }
+    .lights { position: absolute; inset: 9px; border-radius: 28px; pointer-events: none; }
+    .lights i {
+      position: absolute; width: 10px; height: 10px; border-radius: 50%;
+      background: var(--gold); box-shadow: 0 0 10px var(--gold);
+      animation: blink 1.2s infinite;
+    }
+    .lights i:nth-child(odd) { animation-delay: .6s; }
+    .hurry .lights i { animation-duration: .3s; }
+    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
+
+    .face {
+      background: var(--cream); border-radius: 18px; padding: 2vh 2vw 2.6vh;
+      box-shadow: inset 0 6px 18px rgba(0,0,0,.25);
+      transition: background .4s;
+    }
+    .face .label {
+      color: var(--muted); font-weight: 700; letter-spacing: 3px; text-transform: uppercase;
+      font-size: clamp(13px, 1.2vw, 18px);
+    }
+    #time {
+      font-family: var(--display); font-weight: 900; color: var(--pine);
+      font-size: clamp(90px, 17vh, 200px); line-height: 1; margin-top: 1vh;
+      font-variant-numeric: tabular-nums;
+      transition: font-size .5s cubic-bezier(.2, 1.6, .4, 1), color .4s, text-shadow .4s;
+    }
+    /* last 30 seconds: bigger, brighter, pulsing */
+    .hurry .face { background: #2a0a0d; }
+    .hurry .face .label { color: var(--gold); }
+    .hurry #time {
+      color: #ffd34d; font-size: clamp(120px, 26vh, 300px);
+      text-shadow: 0 0 18px rgba(255,211,77,.9), 0 0 48px rgba(255,90,90,.75);
+      animation: throb 1s ease-in-out infinite;
+    }
+    @keyframes throb { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+
+    .controls { display: flex; flex-direction: column; align-items: center; gap: 2.5vh; margin-top: 3.5vh; width: min(100%, 860px); }
+    .big {
+      border: 0; border-radius: 999px; padding: 20px 56px;
+      font-family: var(--display); font-weight: 900; font-size: clamp(22px, 2.4vw, 36px);
+      color: var(--pine); background: var(--gold);
+      box-shadow: 0 8px 0 #4A8506, 0 14px 30px rgba(0,0,0,.3);
+      transition: transform .08s, box-shadow .08s, opacity .2s;
+    }
+    .big:hover { filter: brightness(1.05); }
+    .big:active { transform: translateY(6px); box-shadow: 0 2px 0 #4A8506, 0 6px 16px rgba(0,0,0,.3); }
+    .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 2vw; width: 100%; }
+    .pair .big { width: 100%; padding: 22px 20px; font-size: clamp(26px, 3vw, 46px); color: #fff; }
+    .big.nope { background: var(--berry-2); box-shadow: 0 8px 0 #7d151c, 0 14px 30px rgba(0,0,0,.3); }
+    .big.nope:active { box-shadow: 0 2px 0 #7d151c, 0 6px 16px rgba(0,0,0,.3); }
+    .big.pass { background: #5FA50A; box-shadow: 0 8px 0 #3D6B0A, 0 14px 30px rgba(0,0,0,.3); }
+    .big.pass:active { box-shadow: 0 2px 0 #3D6B0A, 0 6px 16px rgba(0,0,0,.3); }
+    .big:disabled { opacity: .35; cursor: default; transform: none; filter: none; }
+
+    /* ---------- score panel ---------- */
+    .panel {
+      background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.14);
+      border-radius: 22px; padding: 20px; display: flex; flex-direction: column;
+      text-align: center; min-height: 0;
+    }
+    .panel h2 { font-family: var(--display); margin: 0; font-size: clamp(20px, 1.8vw, 28px); }
+    .now { padding-bottom: 1.5vh; border-bottom: 1px solid rgba(255,255,255,.14); }
+    .now .rname { color: rgba(255,255,255,.75); font-size: clamp(14px, 1.2vw, 18px); min-height: 1.3em; margin-top: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #score {
+      font-family: var(--display); font-weight: 900; color: var(--gold);
+      font-size: clamp(70px, 12vh, 150px); line-height: 1; margin: .5vh 0;
+      font-variant-numeric: tabular-nums;
+    }
+    #score small { font-size: .35em; color: rgba(255,255,255,.5); font-weight: 700; }
+    #score.bump { animation: bump .45s cubic-bezier(.2, 1.8, .4, 1); }
+    @keyframes bump { 0% { transform: scale(1); } 40% { transform: scale(1.35); color: #7dffb0; } 100% { transform: scale(1); } }
+    .panel .note { color: rgba(255,255,255,.6); font-size: 14px; }
+    .rounds { flex: 1; min-height: 0; display: flex; flex-direction: column; margin-top: 1.6vh; text-align: left; }
+    .rounds h3 { font-family: var(--display); margin: 0 0 10px; font-size: clamp(17px, 1.4vw, 22px); }
+    .rounds ol { list-style: none; margin: 0; padding: 0; overflow-y: auto; flex: 1; min-height: 0; }
+    .rounds li {
+      display: flex; gap: 10px; align-items: center; padding: 9px 12px; border-radius: 12px;
+      background: rgba(255,255,255,.07); margin-bottom: 7px; font-size: clamp(15px, 1.15vw, 19px);
+      animation: slideIn .5s ease;
+    }
+    .rounds li .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .rounds li .pts { color: var(--gold); font-weight: 800; font-variant-numeric: tabular-nums; }
+    .rounds li.best .pts::after { content: ' ★'; }
+    @keyframes slideIn { from { opacity: 0; transform: translateX(20px); } }
+    .rounds .empty { color: rgba(255,255,255,.55); font-size: 15px; text-align: center; margin: auto 0; }
+    .rounds .empty img { width: 60%; max-width: 170px; display: block; margin: 0 auto 8px; opacity: .9; }
+    .clear {
+      align-self: flex-end; margin-top: 10px;
+      background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.22); color: #fff;
+      border-radius: 12px; padding: 9px 14px; font-size: 14px;
+    }
+    .clear:hover { background: rgba(255,255,255,.18); }
+    .clear.armed { background: var(--berry-2); border-color: var(--berry-2); }
+
+    /* round name */
+    .namebox { display: flex; gap: 12px; align-items: center; width: 100%; justify-content: center; flex-wrap: wrap; }
+    .namebox label { font-weight: 700; font-size: clamp(16px, 1.4vw, 20px); color: rgba(255,255,255,.85); }
+    #roundName {
+      flex: 0 1 420px; font: 600 clamp(18px, 1.6vw, 24px) var(--body); color: var(--ink);
+      padding: 14px 18px; border-radius: 14px; border: 3px solid transparent; background: var(--cream); outline: none;
+    }
+    #roundName:focus { border-color: var(--gold); }
+    #roundName.need { border-color: var(--berry-2); animation: shake .4s; }
+
+    /* red flash for "Nope" */
+    #flash { position: fixed; inset: 0; pointer-events: none; background: rgba(212,58,67,.55); opacity: 0; z-index: 10; }
+    #flash.go { animation: flash .6s ease-out; }
+    @keyframes flash { 0% { opacity: 1; } 100% { opacity: 0; } }
+    .shake { animation: shake .4s; }
+    @keyframes shake { 20%, 60% { transform: translateX(-12px); } 40%, 80% { transform: translateX(12px); } }
+
+    /* ---------- time's up overlay ---------- */
+    .overlay {
+      position: fixed; inset: 0; z-index: 20; display: grid; place-items: center;
+      background: radial-gradient(circle, rgba(51,0,111,.75), rgba(30,6,60,.94));
+      animation: fade .3s ease;
+    }
+    @keyframes fade { from { opacity: 0; } }
+    .end-card {
+      position: relative; text-align: center; width: min(92vw, 900px);
+      background: var(--cream); color: var(--ink); border-radius: 36px;
+      padding: 4vh 4vw 4.5vh; box-shadow: 0 30px 90px rgba(0,0,0,.5);
+      animation: pop .7s cubic-bezier(.2, 1.6, .4, 1);
+    }
+    @keyframes pop { from { transform: scale(.3) rotate(-8deg); opacity: 0; } }
+    .end-card .elf { height: clamp(120px, 20vh, 220px); animation: dance .6s ease-in-out infinite alternate; transform-origin: bottom center; }
+    @keyframes dance { from { transform: rotate(-6deg) translateY(0); } to { transform: rotate(6deg) translateY(-8px); } }
+    .end-card .kicker {
+      display: inline-block; background: var(--berry); color: #fff; font-weight: 800; letter-spacing: 2px;
+      text-transform: uppercase; padding: 8px 18px; border-radius: 999px; font-size: clamp(14px, 1.4vw, 20px);
+      margin-top: 8px;
+    }
+    .end-card .final {
+      font-family: var(--display); font-weight: 900; color: var(--pine);
+      font-size: clamp(90px, 18vh, 200px); line-height: 1; margin: 2vh 0 .5vh;
+      animation: bigpop .9s cubic-bezier(.2, 1.8, .4, 1) .25s both;
+    }
+    @keyframes bigpop { from { transform: scale(0); } }
+    .end-card .unit { font-family: var(--display); font-size: clamp(22px, 2.6vw, 40px); color: var(--berry); font-weight: 700; margin: 0; }
+    .end-card .big { margin-top: 3.5vh; }
+    #finalName { color: var(--pine); margin-top: 1.6vh; overflow-wrap: anywhere; }
+
+    #confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 30; }
+
+    @media (max-width: 800px) {
+      body { overflow: auto; }
+      main { grid-template-columns: 1fr; }
+      header .art.right { display: none; }
+    }
+
+    /* ---------- Springs Studio Yetis ---------- */
+    h1, h2, h3 { letter-spacing: -.3px; }
+    .home-link { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; color: #fff; white-space: nowrap;
+      background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.28); border-radius: 999px;
+      padding: 10px 18px; font-weight: 700; font-size: clamp(14px, 1.2vw, 18px); }
+    .home-link:hover { background: rgba(255,255,255,.22); }
+    h1 { font-size: clamp(26px, 2.9vw, 50px) !important; }
+  </style>
+</head>
+<body>
+  <header>
+    <img class="art" src="../img/yeti-santa.svg" alt="">
+    <div class="titles">
+      <h1>Springs Studio <span>Christmas Taboo</span></h1>
+      <div class="meta" id="meta">Name the first round, then press Start.</div>
+    </div>
+    <a class="home-link" href="../">🏠 Home</a>
+    <a class="rules-link" id="rulesLink" href="rules.html">📜 Rules</a>
+    <img class="art right" src="../img/yeti-question.svg" alt="">
+  </header>
+
+  <main>
+    <section class="stage">
+      <div class="clock" id="clock">
+        <div class="lights" id="lights"></div>
+        <div class="face">
+          <div class="label" id="timeLabel">Time left</div>
+          <div id="time">2:00</div>
+        </div>
+      </div>
+      <div class="controls">
+        <form class="namebox" id="nameForm" autocomplete="off">
+          <label for="roundName">Round name</label>
+          <input type="text" id="roundName" maxlength="40" placeholder="e.g. Team Yeti">
+        </form>
+        <button class="big" id="startBtn" disabled>⏱ Start</button>
+        <div class="pair">
+          <button class="big nope" id="nopeBtn" disabled>✋ Nope</button>
+          <button class="big pass" id="passBtn" disabled>✅ Pass</button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="panel">
+      <div class="now">
+        <h2>🎄 Round score</h2>
+        <div class="rname" id="nowName"></div>
+        <div id="score">0</div>
+        <div class="note">+1 for every Pass</div>
+      </div>
+      <div class="rounds">
+        <h3>Saved rounds</h3>
+        <ol id="roundList"></ol>
+        <div class="empty" id="noRounds"><img src="../img/yeti-monitor.svg" alt="">No rounds played yet.</div>
+      </div>
+      <button class="clear" id="clearBtn">🗑 Clear Scores</button>
+    </aside>
+  </main>
+
+  <div id="flash"></div>
+
+  <div class="overlay hidden" id="overlay">
+    <div class="end-card">
+      <img class="elf" src="../img/yeti-monitor.svg" alt="">
+      <div><span class="kicker" id="kicker">⏰ Time's up! ⏰</span></div>
+      <div class="unit" id="finalName"></div>
+      <div class="final" id="finalScore">0</div>
+      <p class="unit" id="finalUnit">points this round</p>
+      <button class="big" id="againBtn">🎁 Start another Game</button>
+    </div>
+  </div>
+  <canvas id="confetti"></canvas>
+
+<script>
+(function () {
+  const ROUND_SECONDS = Number(new URLSearchParams(location.search).get('seconds')) || 120;   // 2 minutes (add ?seconds=40 to the address to practise)
+  const HURRY_AT = 30;         // last 30 seconds get big and bright
+  const WIN_SCORE = 6;         // reaching this ends the round early
+  const STORE_KEY = 'gmetTabooRounds';
+
+  const $ = id => document.getElementById(id);
+  let score = 0, endAt = 0, running = false, raf = null, lastShown = -1, roundName = '';
+
+  /* ---------------- saved rounds (kept in this browser until Clear Scores) ---------------- */
+  let rounds = [];
+  try { rounds = JSON.parse(localStorage.getItem(STORE_KEY)) || []; } catch (e) { rounds = []; }
+  function saveRounds() { try { localStorage.setItem(STORE_KEY, JSON.stringify(rounds)); } catch (e) {} }
+  function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+  function drawRounds() {
+    const best = rounds.reduce((m, r) => Math.max(m, r.score), 0);
+    $('roundList').innerHTML = rounds.map(r =>
+      '<li class="' + (best > 0 && r.score === best ? 'best' : '') + '"><span class="nm">' + esc(r.name) + '</span><span class="pts">' + r.score + '</span></li>'
+    ).join('');
+    $('noRounds').classList.toggle('hidden', rounds.length > 0);
+    $('roundList').classList.toggle('hidden', rounds.length === 0);
+  }
+  let clearTimer = null;
+  $('clearBtn').addEventListener('click', () => {
+    const b = $('clearBtn');
+    if (!b.classList.contains('armed')) {
+      // ask for a second click so scores aren't wiped by accident
+      b.classList.add('armed'); b.textContent = 'Click again to clear all';
+      clearTimeout(clearTimer);
+      clearTimer = setTimeout(() => { b.classList.remove('armed'); b.textContent = '🗑 Clear Scores'; }, 3500);
+      return;
+    }
+    clearTimeout(clearTimer);
+    rounds = []; saveRounds(); drawRounds();
+    b.classList.remove('armed'); b.textContent = '🗑 Clear Scores';
+  });
+
+  /* round name must be filled in before Start */
+  function nameReady() { return $('roundName').value.trim().length > 0; }
+  $('roundName').addEventListener('input', () => {
+    $('roundName').classList.remove('need');
+    if (!running) $('startBtn').disabled = !nameReady();
+  });
+  $('nameForm').addEventListener('submit', e => { e.preventDefault(); if (nameReady() && !running) start(); });
+
+  /* fairy lights around the clock */
+  (function lights() {
+    const box = $('lights');
+    const per = 14;
+    for (let i = 0; i < per; i++) {
+      const t = document.createElement('i'); t.style.left = (i / (per - 1) * 100) + '%'; t.style.top = '0'; t.style.transform = 'translate(-50%,-50%)'; box.appendChild(t);
+      const b = document.createElement('i'); b.style.left = (i / (per - 1) * 100) + '%'; b.style.top = '100%'; b.style.transform = 'translate(-50%,-50%)'; box.appendChild(b);
+    }
+  })();
+
+  function fmt(s) { const m = Math.floor(s / 60), r = s % 60; return m + ':' + String(r).padStart(2, '0'); }
+
+  function render(secsLeft) {
+    $('time').textContent = fmt(secsLeft);
+    $('clock').classList.toggle('hurry', running && secsLeft <= HURRY_AT);
+    document.body.classList.toggle('hurry', running && secsLeft <= HURRY_AT);
+    $('timeLabel').textContent = running && secsLeft <= HURRY_AT ? 'Hurry!' : 'Time left';
+  }
+
+  function tick() {
+    const left = Math.max(0, Math.ceil((endAt - performance.now()) / 1000));
+    if (left !== lastShown) {
+      lastShown = left;
+      render(left);
+      if (running && left <= 10 && left > 0) audio.tick();
+    }
+    if (left <= 0) { finish(); return; }
+    raf = requestAnimationFrame(tick);
+  }
+
+  function start() {
+    if (!nameReady()) { const n = $('roundName'); n.classList.remove('need'); void n.offsetWidth; n.classList.add('need'); n.focus(); return; }
+    roundName = $('roundName').value.trim();
+    $('nowName').textContent = roundName;
+    $('nameForm').classList.add('hidden');
+    $('rulesLink').classList.add('hidden');   // don't leave the page mid-round
+    audio.unlock();
+    running = true;
+    endAt = performance.now() + ROUND_SECONDS * 1000;
+    lastShown = -1;
+    $('startBtn').disabled = true;
+    $('startBtn').classList.add('hidden');
+    $('nopeBtn').disabled = false; $('passBtn').disabled = false;
+    $('meta').textContent = roundName + ': go go go! Get your team to say the word.';
+    tick();
+  }
+
+  function finish(won) {
+    if (!running) return;
+    running = false;
+    cancelAnimationFrame(raf);
+    if (!won) render(0); else { $('clock').classList.remove('hurry'); document.body.classList.remove('hurry'); }
+    $('nopeBtn').disabled = true; $('passBtn').disabled = true;
+    rounds.push({ name: roundName, score: score, at: Date.now() });
+    saveRounds(); drawRounds();
+    $('kicker').textContent = won ? '🎉 ' + WIN_SCORE + ' points! Round won! 🎉' : "⏰ Time's up! ⏰";
+    $('finalName').textContent = roundName;
+    $('finalScore').textContent = score;
+    $('finalUnit').textContent = score === 1 ? 'point this round' : 'points this round';
+    $('overlay').classList.remove('hidden');
+    $('meta').textContent = 'Round over!';
+    audio.applause();
+    confetti.burst();
+    setTimeout(() => $('againBtn').focus(), 50);
+  }
+
+  function reset() {
+    confetti.stop();
+    audio.stopApplause();
+    $('overlay').classList.add('hidden');
+    score = 0; $('score').textContent = '0';
+    running = false; lastShown = -1;
+    render(ROUND_SECONDS);
+    $('roundName').value = ''; roundName = ''; $('nowName').textContent = '';
+    $('nameForm').classList.remove('hidden');
+    $('rulesLink').classList.remove('hidden');
+    $('startBtn').disabled = true; $('startBtn').classList.remove('hidden');
+    $('nopeBtn').disabled = true; $('passBtn').disabled = true;
+    $('meta').textContent = 'Name the next round, then press Start.';
+    $('roundName').focus();
+  }
+
+  function nope() {
+    if (!running) return;
+    audio.buzzer();
+    const f = $('flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go');
+    const c = $('clock'); c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake');
+  }
+
+  function pass() {
+    if (!running) return;
+    audio.trumpet();
+    score++;
+    const s = $('score'); s.textContent = score;
+    s.classList.remove('bump'); void s.offsetWidth; s.classList.add('bump');
+    if (score >= WIN_SCORE) {
+      // stop the clock and the buttons now, then celebrate once the trumpet finishes
+      cancelAnimationFrame(raf);
+      $('nopeBtn').disabled = true; $('passBtn').disabled = true;
+      setTimeout(() => finish(true), 900);
+    }
+  }
+
+  $('startBtn').addEventListener('click', start);
+  $('nopeBtn').addEventListener('click', nope);
+  $('passBtn').addEventListener('click', pass);
+  $('againBtn').addEventListener('click', reset);
+
+  /* ---------------- sound (all made in the browser, no files) ---------------- */
+  const audio = (function () {
+    let ac = null, master = null, noise = null, applauseNodes = [];
+    function unlock() {
+      try {
+        ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+        if (ac.state === 'suspended') ac.resume();
+        if (!master) { master = ac.createGain(); master.gain.value = 0.9; master.connect(ac.destination); }
+        if (!noise) {
+          noise = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate);
+          const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+        }
+      } catch (e) {}
+    }
+
+    // Basketball-style buzzer: two slightly-off square waves, harsh and flat
+    function buzzer() {
+      unlock(); if (!ac) return;
+      const t = ac.currentTime, dur = 1.1;
+      const g = ac.createGain();
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.32, t + 0.01);
+      g.gain.setValueAtTime(0.32, t + dur - 0.06); g.gain.linearRampToValueAtTime(0, t + dur);
+      const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2600;
+      lp.connect(g).connect(master);
+      [[120, 'square'], [127, 'square'], [240, 'sawtooth']].forEach(([f, type]) => {
+        const o = ac.createOscillator(); o.type = type; o.frequency.value = f;
+        const og = ac.createGain(); og.gain.value = type === 'square' ? 0.5 : 0.25;
+        o.connect(og).connect(lp); o.start(t); o.stop(t + dur + 0.02);
+      });
+    }
+
+    // One brassy trumpet note: detuned saws through a filter that opens on the attack
+    function brass(freq, start, dur, vol) {
+      const g = ac.createGain();
+      g.gain.setValueAtTime(0, start);
+      g.gain.linearRampToValueAtTime(vol, start + 0.03);
+      g.gain.setValueAtTime(vol * 0.85, start + Math.max(0.05, dur - 0.08));
+      g.gain.linearRampToValueAtTime(0, start + dur);
+      const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 2;
+      lp.frequency.setValueAtTime(700, start);
+      lp.frequency.linearRampToValueAtTime(freq * 6, start + 0.06);
+      lp.frequency.linearRampToValueAtTime(freq * 4, start + dur);
+      lp.connect(g).connect(master);
+      const vib = ac.createOscillator(), vg = ac.createGain();
+      vib.frequency.value = 5.5; vg.gain.setValueAtTime(0, start); vg.gain.linearRampToValueAtTime(dur > 0.4 ? freq * 0.012 : 0, start + dur);
+      vib.connect(vg);
+      [-6, 6].forEach(cents => {
+        const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.value = freq; o.detune.value = cents;
+        vg.connect(o.frequency);
+        o.connect(lp); o.start(start); o.stop(start + dur + 0.05);
+      });
+      vib.start(start); vib.stop(start + dur + 0.05);
+    }
+    // "Ta-da-da-DAAA!"
+    function trumpet() {
+      unlock(); if (!ac) return;
+      const t = ac.currentTime + 0.02, v = 0.16;
+      brass(392.0, t,        0.11, v);        // G4
+      brass(523.3, t + 0.12, 0.11, v);        // C5
+      brass(659.3, t + 0.24, 0.11, v);        // E5
+      brass(784.0, t + 0.36, 0.75, v * 1.1);  // G5 (held)
+      brass(523.3, t + 0.36, 0.75, v * 0.5);  // harmony under it
+    }
+
+    // Applause: a crowd of individual claps that swells and fades
+    function applause() {
+      unlock(); if (!ac || !noise) return;
+      stopApplause();
+      const t0 = ac.currentTime + 0.05, len = 5.5;
+      const bed = ac.createBufferSource(); bed.buffer = noise; bed.loop = true;
+      const bf = ac.createBiquadFilter(); bf.type = 'bandpass'; bf.frequency.value = 1800; bf.Q.value = 0.6;
+      const bg = ac.createGain();
+      bg.gain.setValueAtTime(0, t0); bg.gain.linearRampToValueAtTime(0.10, t0 + 0.6);
+      bg.gain.setValueAtTime(0.10, t0 + len - 2); bg.gain.linearRampToValueAtTime(0, t0 + len);
+      bed.connect(bf).connect(bg).connect(master); bed.start(t0); bed.stop(t0 + len + 0.1);
+      applauseNodes.push(bed);
+      const claps = 420;
+      for (let i = 0; i < claps; i++) {
+        // more claps early, thinning out toward the end
+        const at = t0 + len * Math.pow(Math.random(), 1.4);
+        const fade = at > t0 + len - 2 ? Math.max(0, (t0 + len - at) / 2) : 1;
+        const s = ac.createBufferSource(); s.buffer = noise;
+        const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 900 + Math.random() * 2200; f.Q.value = 1.2;
+        const g = ac.createGain(); const vol = (0.08 + Math.random() * 0.14) * fade;
+        g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(vol, at + 0.002);
+        g.gain.exponentialRampToValueAtTime(0.0001, at + 0.05 + Math.random() * 0.04);
+        s.connect(f).connect(g).connect(master);
+        s.start(at, Math.random() * 1.8); s.stop(at + 0.1);
+        applauseNodes.push(s);
+      }
+      // a couple of cheers ("woo!") on top
+      [0.3, 1.1, 1.9].forEach(d => {
+        const at = t0 + d + Math.random() * 0.3;
+        const o = ac.createOscillator(); o.type = 'triangle';
+        const base = 500 + Math.random() * 250;
+        o.frequency.setValueAtTime(base, at); o.frequency.linearRampToValueAtTime(base * 1.6, at + 0.25); o.frequency.linearRampToValueAtTime(base * 1.3, at + 0.55);
+        const g = ac.createGain(); g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(0.035, at + 0.05); g.gain.linearRampToValueAtTime(0, at + 0.55);
+        o.connect(g).connect(master); o.start(at); o.stop(at + 0.6);
+        applauseNodes.push(o);
+      });
+    }
+    function stopApplause() {
+      applauseNodes.forEach(n => { try { n.stop(); } catch (e) {} });
+      applauseNodes = [];
+    }
+
+    // soft tick for the final 10 seconds
+    function tick() {
+      if (!ac) return;
+      const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
+      o.type = 'square'; o.frequency.value = 1100;
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.08, t + 0.003); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.06);
+      o.connect(g).connect(master); o.start(t); o.stop(t + 0.08);
+    }
+    return { unlock, buzzer, trumpet, applause, stopApplause, tick };
+  })();
+
+  /* ---------------- confetti, ornaments & snowflakes ---------------- */
+  const confetti = (function () {
+    const cv = $('confetti'), ctx = cv.getContext('2d');
+    const COLORS = ['#7CC242', '#b3202a', '#d43a43', '#5B23A8', '#7CC242', '#EEE7F8', '#7cc6ff'];
+    let parts = [], raf = null, W = 0, H = 0;
+    function size() {
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      W = cv.clientWidth; H = cv.clientHeight;
+      cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener('resize', size);
+    const r = (a, b) => a + Math.random() * (b - a);
+    function make(x, y, vx, vy) {
+      const k = Math.random();
+      return { x, y, vx, vy, kind: k < .2 ? 'flake' : k < .4 ? 'orn' : 'bit',
+        color: COLORS[Math.floor(Math.random() * COLORS.length)],
+        s: r(6, 13), rot: r(0, 6.28), vr: r(-.15, .15), life: 0 };
+    }
+    function cannon(left, n) {
+      for (let i = 0; i < n; i++) parts.push(make(left ? -10 : W + 10, H * .85, (left ? 1 : -1) * r(7, 17), -r(13, 24)));
+    }
+    function draw(p) {
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+      if (p.kind === 'flake') {
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.lineCap = 'round';
+        for (let i = 0; i < 6; i++) { ctx.rotate(Math.PI / 3); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, p.s); ctx.stroke(); }
+      } else if (p.kind === 'orn') {
+        ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(0, 0, p.s * .8, 0, 6.28); ctx.fill();
+        ctx.fillStyle = '#7CC242'; ctx.fillRect(-p.s * .25, -p.s * 1.05, p.s * .5, p.s * .35);
+        ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.beginPath(); ctx.arc(-p.s * .3, -p.s * .25, p.s * .2, 0, 6.28); ctx.fill();
+      } else {
+        ctx.fillStyle = p.color; ctx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2);
+      }
+      ctx.restore();
+    }
+    function frame() {
+      ctx.clearRect(0, 0, W, H);
+      parts.forEach(p => { p.vy += .35; p.vx *= .99; p.vy = Math.min(p.vy, 6); p.x += p.vx; p.y += p.vy; p.rot += p.vr; p.life++; draw(p); });
+      parts = parts.filter(p => p.y < H + 40);
+      if (parts.length) raf = requestAnimationFrame(frame); else { raf = null; ctx.clearRect(0, 0, W, H); }
+    }
+    function burst() {
+      size(); cannon(true, 90); cannon(false, 90);
+      setTimeout(() => { cannon(true, 50); cannon(false, 50); }, 700);
+      if (!raf) raf = requestAnimationFrame(frame);
+    }
+    function stop() { parts = []; }
+    return { burst, stop };
+  })();
+
+  render(ROUND_SECONDS);
+  drawRounds();
+  $('roundName').focus();
+})();
+</script>
+<script src="../snow.js" data-flakes="45" data-z="-1"></script>
+</body>
+</html>

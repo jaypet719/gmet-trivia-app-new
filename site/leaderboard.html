@@ -54,7 +54,7 @@
   $('title').innerHTML = esc(cfg.TITLE).replace(/(\S+\s+\S+)$/, '<span>$1</span>');
 
   // QR code pointing to the player page
-  const playerUrl = cfg.PLAYER_URL || new URL('./', location.href).href;
+  const playerUrl = cfg.PLAYER_URL || new URL('play.html', location.href).href;
   try { new QRCode($('qr'), { text: playerUrl, width: 256, height: 256, correctLevel: QRCode.CorrectLevel.M }); }
   catch (e) { $('qr').closest('.qr-box').classList.add('hidden'); }
 

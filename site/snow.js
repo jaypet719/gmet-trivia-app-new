@@ -3,6 +3,7 @@
 (function () {
   const script = document.currentScript;
   const count = Number(script && script.dataset.flakes) || 30;
+  const z = (script && script.dataset.z) || '0';
   const still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const flakeSvg = encodeURIComponent(
@@ -12,7 +13,7 @@
 
   const css = document.createElement('style');
   css.textContent =
-    '.snow{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}' +
+    '.snow{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:' + z + '}' +
     '.snow i{position:absolute;top:-30px;display:block;background:url("data:image/svg+xml,' + flakeSvg + '") center/contain no-repeat;' +
     'filter:drop-shadow(0 0 1.5px rgba(51,0,111,.35));will-change:transform;animation:snowfall linear infinite}' +
     '@keyframes snowfall{0%{transform:translate3d(0,-30px,0) rotate(0)}50%{transform:translate3d(var(--sway),50vh,0) rotate(180deg)}100%{transform:translate3d(0,calc(100vh + 40px),0) rotate(360deg)}}';

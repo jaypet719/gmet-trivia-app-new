@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Springs Studio Christmas Raffle</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" href="../img/yeti-icon.png">
+  <style>
+    :root {
+      --pine: #33006F; --pine-2: #45108A; --pine-3: #5B23A8;
+      --berry: #b3202a; --berry-2: #d43a43; --gold: #7CC242; --gold-soft: #EAF5DC;
+      --cream: #EEE7F8; --ink: #232328; --muted: #6B6A75; --line: #DED4EE;
+      --row: clamp(64px, 9vh, 104px);
+      --display: 'Montserrat', system-ui, sans-serif;
+      --body: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+    body {
+      font-family: var(--body); color: #fff; overflow: hidden;
+      background:
+        radial-gradient(circle at 85% -10%, rgba(124,194,66,.22), transparent 45%),
+        radial-gradient(circle at -10% 110%, rgba(255,255,255,.14), transparent 50%),
+        linear-gradient(160deg, #7447BD 0%, #5A2BA3 50%, #46168F 100%);
+      display: flex; flex-direction: column; padding: 2.5vh 3vw;
+    }
+    button { font: inherit; cursor: pointer; }
+    .hidden { display: none !important; }
+
+    /* ---------- header ---------- */
+    header { display: flex; align-items: center; gap: 22px; }
+    header .art { height: clamp(80px, 11vh, 140px); filter: drop-shadow(0 6px 14px rgba(0,0,0,.25)); }
+    header .titles { flex: 1; min-width: 0; }
+    h1 { font-family: var(--display); font-size: clamp(30px, 4vw, 62px); margin: 0; line-height: 1.05; }
+    h1 span { color: var(--gold); }
+    .meta { color: rgba(255,255,255,.78); font-size: clamp(15px, 1.4vw, 22px); margin-top: 6px; }
+    .meta b { color: var(--gold); }
+    .icon-btn {
+      background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.2); color: #fff;
+      border-radius: 12px; padding: 10px 14px; font-size: 15px;
+    }
+    .icon-btn:hover { background: rgba(255,255,255,.18); }
+
+    /* ---------- layout ---------- */
+    main { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr minmax(240px, 22vw); gap: 2.5vw; margin-top: 2vh; }
+    .stage { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 0; }
+
+    /* ---------- slot machine ---------- */
+    .machine {
+      position: relative; width: min(100%, 980px);
+      background: linear-gradient(180deg, #c8282f, #8f1820);
+      border-radius: 34px; padding: 26px;
+      box-shadow: 0 20px 60px rgba(0,0,0,.35), inset 0 2px 0 rgba(255,255,255,.25);
+    }
+    .lights { position: absolute; inset: 9px; border-radius: 28px; pointer-events: none; }
+    .lights i {
+      position: absolute; width: 10px; height: 10px; border-radius: 50%;
+      background: var(--gold); box-shadow: 0 0 10px var(--gold);
+      animation: blink 1.2s infinite;
+    }
+    .lights i:nth-child(odd) { animation-delay: .6s; }
+    .machine.spinning .lights i { animation-duration: .25s; }
+    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
+
+    .window {
+      position: relative; height: calc(var(--row) * 5); overflow: hidden;
+      background: var(--cream); border-radius: 18px;
+      box-shadow: inset 0 6px 18px rgba(0,0,0,.25);
+    }
+    .window::before, .window::after {
+      content: ''; position: absolute; left: 0; right: 0; height: 34%; z-index: 1; pointer-events: none;
+    }
+    .window::before { top: 0; background: linear-gradient(180deg, var(--cream) 8%, rgba(238,231,248,0)); }
+    .window::after { bottom: 0; background: linear-gradient(0deg, var(--cream) 8%, rgba(238,231,248,0)); }
+    .strip { position: absolute; left: 0; right: 0; top: 0; will-change: transform; }
+    .strip div {
+      height: var(--row); display: flex; align-items: center; justify-content: center;
+      padding: 0 30px; font-family: var(--display); font-weight: 700;
+      font-size: calc(var(--row) * .46); color: var(--pine);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      border-bottom: 1px dashed rgba(51,0,111,.12);
+    }
+    .frame {
+      position: absolute; left: 26px; right: 26px; top: calc(26px + var(--row) * 2); height: var(--row);
+      border: 4px solid var(--gold); border-radius: 14px; pointer-events: none;
+      box-shadow: 0 0 0 4px rgba(124,194,66,.25), 0 0 26px rgba(124,194,66,.5);
+    }
+    .frame::before, .frame::after {
+      content: ''; position: absolute; top: 50%; width: 0; height: 0; transform: translateY(-50%);
+      border: 16px solid transparent;
+    }
+    .frame::before { left: -36px; border-left-color: var(--gold); }
+    .frame::after { right: -36px; border-right-color: var(--gold); }
+    .machine.landed .frame { animation: glow .5s ease-in-out 4 alternate; }
+    @keyframes glow { to { box-shadow: 0 0 0 8px rgba(124,194,66,.5), 0 0 50px rgba(124,194,66,.95); } }
+
+    .controls { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 3vh; }
+    .spin {
+      border: 0; border-radius: 999px; padding: 20px 56px;
+      font-family: var(--display); font-weight: 900; font-size: clamp(22px, 2.4vw, 36px);
+      color: var(--pine); background: var(--gold);
+      box-shadow: 0 8px 0 #4A8506, 0 14px 30px rgba(0,0,0,.3);
+      transition: transform .08s, box-shadow .08s, opacity .2s;
+    }
+    .spin:hover { filter: brightness(1.05); }
+    .spin:active { transform: translateY(6px); box-shadow: 0 2px 0 #4A8506, 0 6px 16px rgba(0,0,0,.3); }
+    .spin:disabled { opacity: .5; cursor: default; transform: none; }
+    .hint { color: rgba(255,255,255,.6); font-size: 14px; }
+    .opts { display: flex; gap: 18px; align-items: center; color: rgba(255,255,255,.85); font-size: 15px; flex-wrap: wrap; justify-content: center; }
+    .opts label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+    .opts input { width: 18px; height: 18px; accent-color: var(--gold); }
+
+    /* ---------- winners panel ---------- */
+    .panel {
+      background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.14);
+      border-radius: 22px; padding: 18px; display: flex; flex-direction: column; min-height: 0;
+    }
+    .panel h2 { font-family: var(--display); margin: 0 0 12px; font-size: clamp(20px, 1.7vw, 28px); }
+    .panel ol { list-style: none; margin: 0; padding: 0; overflow-y: auto; flex: 1; }
+    .panel li {
+      display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 12px;
+      background: rgba(255,255,255,.07); margin-bottom: 8px; font-size: clamp(15px, 1.2vw, 20px);
+      animation: slideIn .5s ease;
+    }
+    .panel li .n { color: var(--gold); font-weight: 700; min-width: 1.6em; }
+    .panel li .nm { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .panel .empty { color: rgba(255,255,255,.55); font-size: 15px; text-align: center; margin-top: 10px; }
+    .panel .empty img { width: 70%; max-width: 200px; display: block; margin: 0 auto 10px; opacity: .9; }
+    @keyframes slideIn { from { opacity: 0; transform: translateX(20px); } }
+
+    /* ---------- winner overlay ---------- */
+    .overlay {
+      position: fixed; inset: 0; z-index: 20; display: grid; place-items: center;
+      background: radial-gradient(circle, rgba(51,0,111,.75), rgba(30,6,60,.94));
+      animation: fade .3s ease;
+    }
+    @keyframes fade { from { opacity: 0; } }
+    .win-card {
+      position: relative; text-align: center; width: min(92vw, 980px);
+      background: var(--cream); color: var(--ink); border-radius: 36px;
+      padding: 4vh 4vw 4.5vh; box-shadow: 0 30px 90px rgba(0,0,0,.5);
+      animation: pop .7s cubic-bezier(.2, 1.6, .4, 1);
+    }
+    @keyframes pop { from { transform: scale(.3) rotate(-8deg); opacity: 0; } }
+    .win-card .elf { height: clamp(130px, 22vh, 230px); animation: dance .6s ease-in-out infinite alternate; transform-origin: bottom center; }
+    @keyframes dance { from { transform: rotate(-6deg) translateY(0); } to { transform: rotate(6deg) translateY(-8px); } }
+    .win-card .kicker {
+      display: inline-block; background: var(--berry); color: #fff; font-weight: 800; letter-spacing: 2px;
+      text-transform: uppercase; padding: 8px 18px; border-radius: 999px; font-size: clamp(14px, 1.4vw, 20px);
+      margin-top: 8px;
+    }
+    .win-card .name {
+      font-family: var(--display); font-weight: 900; color: var(--pine);
+      font-size: clamp(44px, 8vw, 128px); line-height: 1.02; margin: 2.2vh 0 1.4vh;
+      word-break: break-word; animation: bigpop .9s cubic-bezier(.2, 1.8, .4, 1) .25s both;
+    }
+    @keyframes bigpop { from { transform: scale(0); } }
+    .win-card .quip { font-size: clamp(18px, 2vw, 30px); color: var(--berry); font-weight: 700; margin: 0; }
+    .win-card .btns { display: flex; gap: 14px; justify-content: center; margin-top: 3.5vh; }
+    .btn {
+      border: 0; border-radius: 14px; padding: 14px 26px; font-size: 18px; font-weight: 700;
+      background: var(--pine); color: #fff;
+    }
+    .btn.gold { background: var(--gold); color: var(--pine); }
+    .btn.ghost { background: transparent; color: var(--pine); border: 2px solid var(--line); }
+
+    #confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 30; }
+
+    /* ---------- names drawer ---------- */
+    .drawer { position: fixed; inset: 0; z-index: 40; background: rgba(0,0,0,.45); display: grid; place-items: center; }
+    .drawer .box {
+      background: #fff; color: var(--ink); border-radius: 22px; width: min(92vw, 620px);
+      max-height: 90vh; overflow: auto; padding: 26px;
+    }
+    .drawer h2 { font-family: var(--display); margin: 0 0 6px; }
+    .drawer p { color: var(--muted); margin: 0 0 14px; line-height: 1.5; }
+    .drawer .status { background: var(--gold-soft); color: #3D6B0A; padding: 10px 14px; border-radius: 12px; font-size: 15px; margin-bottom: 14px; }
+    .drawer .status.err { background: #f6dcdc; color: #7d151c; }
+    .drawer textarea {
+      width: 100%; height: 200px; border: 2px solid var(--line); border-radius: 12px; padding: 12px;
+      font: 16px/1.4 var(--body); resize: vertical;
+    }
+    .drawer .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+    .drawer .row .btn { font-size: 15px; padding: 11px 16px; }
+    .drawer hr { border: 0; border-top: 1px solid var(--line); margin: 20px 0; }
+    .danger { background: transparent; border: 0; color: var(--berry); text-decoration: underline; padding: 8px 0; font-size: 14px; }
+
+    @media (max-width: 800px) {
+      body { overflow: auto; }
+      main { grid-template-columns: 1fr; }
+      header .art.right { display: none; }
+    }
+
+    /* ---------- Springs Studio Yetis ---------- */
+    h1, h2, h3 { letter-spacing: -.3px; }
+    .home-link { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; color: #fff; white-space: nowrap;
+      background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.28); border-radius: 999px;
+      padding: 10px 18px; font-weight: 700; font-size: clamp(14px, 1.2vw, 18px); }
+    .home-link:hover { background: rgba(255,255,255,.22); }
+    h1 { font-size: clamp(26px, 2.9vw, 50px) !important; }
+  </style>
+</head>
+<body>
+  <header>
+    <img class="art" src="../img/yeti-santa.svg" alt="">
+    <div class="titles">
+      <h1 id="title">Springs Studio <span>Christmas Raffle</span></h1>
+    </div>
+    <a class="home-link" href="../">🏠 Home</a>
+    <button class="icon-btn" id="soundBtn" title="Sound on/off">🔊 Sound</button>
+    <button class="icon-btn" id="namesBtn">📝 Names</button>
+    <img class="art right" src="../img/yeti-question.svg" alt="">
+  </header>
+
+  <main>
+    <section class="stage">
+      <div class="machine" id="machine">
+        <div class="lights" id="lights"></div>
+        <div class="window"><div class="strip" id="strip"></div></div>
+        <div class="frame"></div>
+      </div>
+      <div class="controls">
+        <button class="spin" id="spinBtn" disabled>🎁 Draw a winner!</button>
+        <div class="opts">
+          <label><input type="checkbox" id="noRepeat" checked> Each person can only win once</label>
+        </div>
+      </div>
+    </section>
+
+    <aside class="panel">
+      <h2>🏆 Winners</h2>
+      <ol id="winners"></ol>
+      <div class="empty" id="noWinners"><img src="../img/yeti-monitor.svg" alt="">No winners yet. Who's first?</div>
+    </aside>
+  </main>
+
+  <!-- Winner screen -->
+  <div class="overlay hidden" id="overlay">
+    <div class="win-card">
+      <img class="elf" src="../img/yeti-monitor.svg" alt="">
+      <div><span class="kicker">🎉 We have a winner! 🎉</span></div>
+      <div class="name" id="winName"></div>
+      <p class="quip" id="winQuip"></p>
+      <div class="btns">
+        <button class="btn gold" id="againBtn">🎁 Draw another</button>
+        <button class="btn ghost" id="closeBtn">Close</button>
+      </div>
+    </div>
+  </div>
+  <canvas id="confetti"></canvas>
+
+  <!-- Names drawer -->
+  <div class="drawer hidden" id="drawer">
+    <div class="box">
+      <h2>Names in the hat</h2>
+      <div class="status" id="srcStatus"></div>
+      <div id="sheetBox">
+        <p>Names come from column A of your Google Sheet. After editing the Sheet, click reload.</p>
+        <div class="row"><button class="btn" id="reloadBtn">↻ Reload from Google Sheet</button></div>
+        <hr>
+      </div>
+      <p><b>Or paste names</b>, one per line. Someone listed twice gets two entries.</p>
+      <textarea id="pasteBox" placeholder="Maria G.&#10;Tom B.&#10;Priya S.&#10;…"></textarea>
+      <div class="row">
+        <button class="btn gold" id="usePasteBtn">Use these names</button>
+        <button class="btn ghost" id="doneBtn">Done</button>
+      </div>
+      <hr>
+      <button class="danger" id="resetBtn">Clear the winners list (start the raffle over)</button>
+    </div>
+  </div>
+
+<script src="config.js"></script>
+<script>
+(function () {
+  const cfg = window.RAFFLE_CONFIG || {};
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem('gmetRaffle.' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem('gmetRaffle.' + k, JSON.stringify(v)); } catch (e) {} },
+  };
+
+  const TITLE = cfg.TITLE || 'Springs Studio Christmas Raffle';
+  document.title = TITLE;
+  $('title').innerHTML = esc(TITLE).replace(/(\S+\s+\S+)$/, '<span>$1</span>');
+
+  const QUIPS = [
+    'The elves have spoken!',
+    'Santa checked the list twice. It\'s you.',
+    'Officially on the Nice List!',
+    'The reindeer voted. It was unanimous.',
+    'Even the Grinch is clapping.',
+    'Jingle all the way to the prize table!',
+    'Fresh from the North Pole servers!',
+    'Our elves ran the numbers. Twice.',
+    'Somebody fetch this person a candy cane!',
+    'Holly jolly congratulations!',
+  ];
+
+  let entries = [];                         // every name (duplicates = extra tickets)
+  let winners = store.get('winners', []);   // [{ name, at }]
+  let source = 'none';
+  let spinning = false;
+  let soundOn = store.get('sound', true);
+  $('noRepeat').checked = store.get('noRepeat', true);
+
+  /* ---------------- names ---------------- */
+  function parseCsv(text) {
+    const rows = []; let row = [], cell = '', q = false;
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (q) {
+        if (c === '"' && text[i + 1] === '"') { cell += '"'; i++; }
+        else if (c === '"') q = false;
+        else cell += c;
+      } else if (c === '"') q = true;
+      else if (c === ',') { row.push(cell); cell = ''; }
+      else if (c === '\n' || c === '\r') {
+        if (c === '\r' && text[i + 1] === '\n') i++;
+        row.push(cell); rows.push(row); row = []; cell = '';
+      } else cell += c;
+    }
+    if (cell || row.length) { row.push(cell); rows.push(row); }
+    return rows;
+  }
+
+  function cleanList(list) {
+    const out = list.map(s => String(s || '').trim()).filter(Boolean);
+    if (out.length && /^(names?|full ?names?|participants?|attendees?|entries|entrants?)$/i.test(out[0])) out.shift();
+    return out;
+  }
+
+  // Accepts a normal Sheet link (shared "Anyone with the link") or a "Publish to web" link.
+  function csvUrl(u) {
+    u = String(u || '').trim();
+    if (!u) return '';
+    if (/\/spreadsheets\/d\/e\//.test(u)) {
+      u = u.replace('/pubhtml', '/pub');
+      if (!/output=csv/.test(u)) u += (u.includes('?') ? '&' : '?') + 'output=csv';
+      return u;
+    }
+    const id = (u.match(/\/spreadsheets\/d\/([a-zA-Z0-9_-]+)/) || [])[1];
+    if (!id) return u; // assume it's already a CSV link
+    const gid = (u.match(/[#&?]gid=(\d+)/) || [])[1];
+    return 'https://docs.google.com/spreadsheets/d/' + id + '/gviz/tq?tqx=out:csv' + (gid ? '&gid=' + gid : '');
+  }
+
+  async function loadFromSheet() {
+    const url = csvUrl(cfg.SHEET_URL);
+    if (!url) throw new Error('No Sheet link in config.js');
+    const res = await fetch(url + (url.includes('?') ? '&' : '?') + 't=' + Date.now());
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const text = await res.text();
+    if (/^\s*</.test(text)) throw new Error('Google returned a web page instead of names. Is the Sheet shared as "Anyone with the link"?');
+    return cleanList(parseCsv(text).map(r => r[0]));
+  }
+
+  async function init() {
+    const pasted = store.get('pasted', null);
+    if (store.get('source', '') === 'paste' && pasted && pasted.length) {
+      setEntries(pasted, 'paste');
+    } else if (cfg.SHEET_URL) {
+      await reloadSheet();
+    } else if (pasted && pasted.length) {
+      setEntries(pasted, 'paste');
+    } else {
+      setEntries([], 'none');
+      openDrawer();
+    }
+  }
+
+  async function reloadSheet() {
+    $('reloadBtn').disabled = true;
+    setStatus('Loading names from Google Sheet…');
+    try {
+      const list = await loadFromSheet();
+      if (!list.length) throw new Error('The Sheet\'s column A is empty.');
+      store.set('source', 'sheet');
+      setEntries(list, 'sheet');
+    } catch (e) {
+      setStatus('Couldn\'t load the Google Sheet: ' + e.message, true);
+      if (!entries.length) {
+        const pasted = store.get('pasted', null);
+        if (pasted && pasted.length) setEntries(pasted, 'paste', true);
+        else openDrawer(true);
+      }
+    }
+    $('reloadBtn').disabled = false;
+  }
+
+  function setEntries(list, src, keepStatus) {
+    entries = list; source = src;
+    if (!keepStatus) {
+      if (src === 'sheet') setStatus('✅ ' + list.length + ' names loaded from your Google Sheet at ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + '.');
+      else if (src === 'paste') setStatus('✅ Using ' + list.length + ' pasted names.');
+      else setStatus(cfg.SHEET_URL ? 'No names yet.' : 'No Google Sheet is set up in config.js, so paste names below to get started.');
+    }
+    if (src === 'paste') $('pasteBox').value = list.join('\n');
+    idleStrip();
+    refresh();
+  }
+
+  function setStatus(msg, isErr) {
+    $('srcStatus').textContent = msg;
+    $('srcStatus').classList.toggle('err', !!isErr);
+  }
+
+  function wonSet() { return new Set(winners.map(w => w.name.toLowerCase())); }
+  function pool() {
+    if (!$('noRepeat').checked) return entries.slice();
+    const won = wonSet();
+    return entries.filter(n => !won.has(n.toLowerCase()));
+  }
+
+  function refresh() {
+    const left = pool().length;
+    $('spinBtn').disabled = spinning || !left;
+    $('spinBtn').textContent = !entries.length ? '🎁 Add names first' : !left ? '🎉 Everyone has won!' : '🎁 Draw a winner!';
+
+    $('winners').innerHTML = winners.slice().reverse().map((w, i) =>
+      '<li><span class="n">' + (winners.length - i) + '.</span><span class="nm">' + esc(w.name) + '</span></li>').join('');
+    $('noWinners').classList.toggle('hidden', winners.length > 0);
+    $('soundBtn').textContent = soundOn ? '🔊 Sound' : '🔇 Muted';
+  }
+
+  /* ---------------- roller ---------------- */
+  const strip = $('strip');
+  let stripNames = [];
+  let topIndex = 0; // which strip row is currently at the top of the window
+  function rowH() { return strip.firstElementChild ? strip.firstElementChild.getBoundingClientRect().height : 90; }
+  function randInt(n) { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; }
+  function randomName(list) { return list[randInt(list.length)]; }
+
+  function drawStrip(names) {
+    stripNames = names;
+    strip.innerHTML = names.map(n => '<div>' + esc(n) + '</div>').join('');
+  }
+  function idleStrip() {
+    const src = entries.length ? entries : ['🎄', '⭐', '🎁', '❄️', '🔔'];
+    drawStrip(Array.from({ length: 5 }, (_, i) => entries.length ? randomName(src) : src[i]));
+    strip.style.transform = 'translateY(0)';
+    topIndex = 0;
+  }
+
+  function spin() {
+    const p = pool();
+    if (spinning || !p.length) return;
+    spinning = true; refresh();
+    audio.unlock();
+    $('machine').classList.remove('landed');
+    $('machine').classList.add('spinning');
+
+    const winner = p[randInt(p.length)];
+    const H = rowH();
+
+    // Motion plan (in rows): a fast spin that gradually brakes, then a slow crawl
+    // past the last few names so everyone holds their breath.
+    const total = Math.max(4, cfg.SPIN_SECONDS || 11);
+    const tB = Math.min(5.5, total * 0.45);      // seconds of slow crawl at the end
+    const tA = total - tB;                       // seconds of fast spin + braking
+    const crawl = 6;                             // names that creep past during the crawl
+    const vB = 3 * crawl / tB;                   // speed (rows/s) where the crawl begins
+    const vMax = 28;                             // top speed (rows/s)
+    const DA = Math.max(10, Math.round((vMax + 2 * vB) * tA / 3));
+    const a = Math.min(0.9, vB * tA / DA);       // blend so both phases meet at the same speed
+    const rowsTotal = DA + crawl;
+
+    const visible = stripNames.slice(topIndex, topIndex + 5);
+    const names = visible.slice();
+    while (names.length < rowsTotal + 2) {
+      let n = randomName(entries);
+      if (entries.length > 1 && n === names[names.length - 1]) n = randomName(entries);
+      names.push(n);
+    }
+    const winIndex = rowsTotal + 2;
+    names[winIndex] = winner;
+    names.push(randomName(entries), randomName(entries));
+    // Tease: make the names right next to the winner different people when possible.
+    if (entries.length > 2) {
+      [winIndex - 1, winIndex + 1].forEach(i => { let g = 0; while (names[i] === winner && g++ < 10) names[i] = randomName(entries); });
+    }
+    drawStrip(names);
+    strip.style.transform = 'translateY(0)';
+
+    // position (rows) and speed (rows/s) at time t (s)
+    function pos(t) {
+      if (t <= tA) {
+        const u = t / tA;
+        return DA * (a * u + (1 - a) * (1 - Math.pow(1 - u, 3)));
+      }
+      const u = Math.min(1, (t - tA) / tB);
+      return DA + crawl * (1 - Math.pow(1 - u, 3));
+    }
+    function speed(t) {
+      if (t <= tA) { const u = t / tA; return DA / tA * (a + 3 * (1 - a) * Math.pow(1 - u, 2)); }
+      const u = Math.min(1, (t - tA) / tB);
+      return crawl / tB * 3 * Math.pow(1 - u, 2);
+    }
+
+    const start = performance.now();
+    let lastRow = 0, lastTick = 0;
+    function frame(now) {
+      const t = Math.min(total, (now - start) / 1000);
+      const rows = pos(t);
+      const v = speed(t) * H / 1000; // px per ms
+      strip.style.transform = 'translateY(' + (-rows * H) + 'px)';
+      strip.style.filter = v > 1.2 ? 'blur(' + Math.min(3, (v - 1.2) * 1.2).toFixed(1) + 'px)' : 'none';
+      const row = Math.floor(rows + 0.5);
+      if (row !== lastRow && now - lastTick > 28) { audio.tick(t > tA); lastTick = now; }
+      lastRow = row;
+      if (t < total) requestAnimationFrame(frame);
+      else { topIndex = winIndex - 2; land(winner); }
+    }
+    requestAnimationFrame(frame);
+  }
+
+  function land(winner) {
+    strip.style.filter = 'none';
+    $('machine').classList.remove('spinning');
+    $('machine').classList.add('landed');
+    winners.push({ name: winner, at: Date.now() });
+    store.set('winners', winners);
+    setTimeout(() => celebrate(winner), 700);
+  }
+
+  function celebrate(winner) {
+    $('winName').textContent = winner;
+    $('winQuip').textContent = QUIPS[randInt(QUIPS.length)];
+    $('overlay').classList.remove('hidden');
+    audio.fanfare();
+    confetti.burst();
+    spinning = false;
+    refresh();
+    setTimeout(() => $('againBtn').focus(), 50);
+  }
+
+  function closeOverlay() {
+    $('overlay').classList.add('hidden');
+    confetti.stop();
+  }
+
+  /* ---------------- ornaments & snowflakes explosion ---------------- */
+  const confetti = (function () {
+    const cv = $('confetti'), ctx = cv.getContext('2d');
+    let parts = [], raf = null, W = 0, H = 0;
+    const r = (a, b) => a + Math.random() * (b - a);
+
+    function size() {
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      W = cv.clientWidth; H = cv.clientHeight;
+      cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener('resize', size);
+
+    // Pre-drawn sprites so hundreds of pieces stay smooth.
+    function sprite(w, h, paint) { const c = document.createElement('canvas'); c.width = w; c.height = h; paint(c.getContext('2d')); return c; }
+
+    function ornament(color, band) {
+      return sprite(64, 80, g => {
+        // hanging loop + gold cap
+        g.strokeStyle = '#5FA50A'; g.lineWidth = 3; g.beginPath(); g.arc(32, 8, 5, 0, Math.PI * 2); g.stroke();
+        const cap = g.createLinearGradient(24, 0, 40, 0);
+        cap.addColorStop(0, '#4A8506'); cap.addColorStop(.5, '#A8DB78'); cap.addColorStop(1, '#4A8506');
+        g.fillStyle = cap; g.fillRect(24, 12, 16, 9);
+        // ball
+        g.beginPath(); g.arc(32, 50, 27, 0, Math.PI * 2); g.fillStyle = color; g.fill();
+        g.save(); g.clip();
+        if (band) {
+          g.fillStyle = 'rgba(255,255,255,.85)'; g.fillRect(0, 44, 64, 5);
+          g.fillStyle = '#A8DB78'; g.fillRect(0, 52, 64, 3);
+        }
+        let sh = g.createRadialGradient(22, 40, 2, 32, 50, 30);
+        sh.addColorStop(0, 'rgba(255,255,255,.75)'); sh.addColorStop(.35, 'rgba(255,255,255,.1)'); sh.addColorStop(1, 'rgba(0,0,0,.35)');
+        g.fillStyle = sh; g.fillRect(0, 20, 64, 60);
+        g.restore();
+        g.fillStyle = 'rgba(255,255,255,.9)'; g.beginPath(); g.ellipse(21, 39, 5, 3, -0.7, 0, Math.PI * 2); g.fill();
+      });
+    }
+    function snowflake() {
+      return sprite(64, 64, g => {
+        g.translate(32, 32);
+        g.lineCap = 'round';
+        const arms = () => {
+          for (let i = 0; i < 6; i++) {
+            g.beginPath();
+            g.moveTo(0, 0); g.lineTo(0, -26);
+            g.moveTo(0, -12); g.lineTo(-8, -19); g.moveTo(0, -12); g.lineTo(8, -19);
+            g.moveTo(0, -20); g.lineTo(-5, -25); g.moveTo(0, -20); g.lineTo(5, -25);
+            g.stroke();
+            g.rotate(Math.PI / 3);
+          }
+        };
+        // icy-blue outline so flakes show up on the cream card and the green background
+        g.strokeStyle = '#5aa7e0'; g.lineWidth = 6.5; arms();
+        g.strokeStyle = '#ffffff'; g.lineWidth = 3; arms();
+        g.fillStyle = '#5aa7e0'; g.beginPath(); g.arc(0, 0, 5.5, 0, Math.PI * 2); g.fill();
+        g.fillStyle = '#ffffff'; g.beginPath(); g.arc(0, 0, 3, 0, Math.PI * 2); g.fill();
+      });
+    }
+    const ORN_COLORS = ['#c8232c', '#7CC242', '#4A8506', '#2f6fd6', '#c0c8d0', '#9b2fb5'];
+    const ORNAMENTS = ORN_COLORS.flatMap(c => [ornament(c, false), ornament(c, true)]);
+    const FLAKE = snowflake();
+
+    function make(kind, x, y, vx, vy) {
+      const orn = kind === 'orn';
+      const s = orn ? r(26, 46) : r(18, 34);
+      return {
+        orn, x, y, vx, vy, s,
+        img: orn ? ORNAMENTS[Math.floor(Math.random() * ORNAMENTS.length)] : FLAKE,
+        rot: orn ? r(-0.6, 0.6) : r(0, 6.28), vr: orn ? r(-0.08, 0.08) : r(-0.04, 0.04),
+        sway: r(0, 6.28), life: 0, max: orn ? 520 : 760,
+      };
+    }
+
+    // Big burst out from the middle of the screen (behind the winner's name)
+    function explode() {
+      const cx = W / 2, cy = H * 0.45;
+      for (let i = 0; i < 70; i++) {
+        const ang = r(0, Math.PI * 2), sp = r(8, 22);
+        parts.push(make('orn', cx, cy, Math.cos(ang) * sp, Math.sin(ang) * sp - 5));
+      }
+      for (let i = 0; i < 70; i++) {
+        const ang = r(0, Math.PI * 2), sp = r(12, 26);
+        parts.push(make('flake', cx, cy, Math.cos(ang) * sp, Math.sin(ang) * sp - 3));
+      }
+    }
+    function snowfall(n) { for (let i = 0; i < n; i++) parts.push(make('flake', r(0, W), r(-H * 0.6, -30), r(-0.5, 0.5), r(0.5, 1.5))); }
+
+    function step() {
+      ctx.clearRect(0, 0, W, H);
+      parts.forEach(p => {
+        p.life++; p.sway += 0.05;
+        if (p.orn) {
+          p.vy += 0.34; p.vx *= 0.985; p.vy *= 0.99;
+          p.rot += p.vr; p.vr *= 0.995;
+        } else {
+          p.vx *= 0.975; p.vy = p.vy * 0.975 + 0.05; // flies out, then drifts down gently
+          if (p.vy > 1.8) p.vy = 1.8;
+          p.x += Math.sin(p.sway) * 0.7;
+          p.rot += p.vr;
+        }
+        p.x += p.vx; p.y += p.vy;
+        const fade = Math.min(1, (p.max - p.life) / 60);
+        ctx.save(); ctx.globalAlpha = Math.max(0, fade);
+        ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+        const h = p.orn ? p.s * 1.25 : p.s;
+        ctx.drawImage(p.img, -p.s / 2, -h / 2, p.s, h);
+        ctx.restore();
+      });
+      parts = parts.filter(p => p.y < H + 80 && p.life < p.max);
+      if (parts.length) raf = requestAnimationFrame(step); else { raf = null; ctx.clearRect(0, 0, W, H); }
+    }
+    function burst() {
+      size();
+      explode();
+      setTimeout(explode, 350);
+      setTimeout(() => snowfall(60), 700);
+      if (!raf) raf = requestAnimationFrame(step);
+    }
+    function stop() { parts = []; }
+    return { burst, stop };
+  })();
+
+  /* ---------------- sound ---------------- */
+  const audio = (function () {
+    let ac = null, noise = null;
+    function unlock() {
+      if (!soundOn) return;
+      try {
+        ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+        if (ac.state === 'suspended') ac.resume();
+        if (!noise) {
+          noise = ac.createBuffer(1, ac.sampleRate * 0.5, ac.sampleRate);
+          const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+        }
+      } catch (e) {}
+    }
+    function tone(freq, start, dur, vol, type) {
+      if (!soundOn || !ac) return;
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type = type || 'triangle'; o.frequency.value = freq;
+      g.gain.setValueAtTime(0, start); g.gain.linearRampToValueAtTime(vol, start + 0.005);
+      g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+      o.connect(g).connect(ac.destination); o.start(start); o.stop(start + dur + 0.02);
+    }
+    // a glockenspiel-like chime
+    function chime(freq, start, dur, vol) {
+      tone(freq, start, dur, vol, 'sine');
+      tone(freq * 2.76, start, dur * 0.35, vol * 0.35, 'sine');
+      tone(freq * 5.4, start, dur * 0.15, vol * 0.12, 'sine');
+    }
+    // one shake of sleigh bells
+    function bells(start, vol) {
+      if (!soundOn || !ac || !noise) return;
+      for (let k = 0; k < 3; k++) {
+        const s = ac.createBufferSource(); s.buffer = noise;
+        const hp = ac.createBiquadFilter(); hp.type = 'bandpass'; hp.frequency.value = 7000 + Math.random() * 2500; hp.Q.value = 2.5;
+        const g = ac.createGain(); const t = start + k * 0.025;
+        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 0.004);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
+        s.connect(hp).connect(g).connect(ac.destination); s.start(t, Math.random() * 0.3); s.stop(t + 0.14);
+      }
+    }
+    function tick(slow) {
+      if (!ac) return;
+      // fast clicks while spinning; a deeper "tock" while it crawls
+      tone(slow ? 900 : 1500 + Math.random() * 200, ac.currentTime, slow ? 0.06 : 0.035, slow ? 0.18 : 0.12, 'square');
+    }
+    function fanfare() {
+      if (!ac) return;
+      const t0 = ac.currentTime + 0.05;
+      // a "whoomph" for the explosion
+      if (noise) {
+        const s = ac.createBufferSource(); s.buffer = noise;
+        const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(2500, t0); lp.frequency.exponentialRampToValueAtTime(120, t0 + 0.45);
+        const g = ac.createGain(); g.gain.setValueAtTime(0.5, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.5);
+        s.connect(lp).connect(g).connect(ac.destination); s.start(t0); s.stop(t0 + 0.5);
+      }
+      // "Jingle bells, jingle bells, jingle all the way!" on chimes
+      const E = 659.25, G = 783.99, C = 523.25, D = 587.33;
+      const beat = 0.19, start = t0 + 0.25;
+      const tune = [[E, 1], [E, 1], [E, 2], [E, 1], [E, 1], [E, 2], [E, 1], [G, 1], [C, 1.5], [D, 0.5], [E, 4]];
+      let t = start;
+      tune.forEach(([f, b]) => { chime(f, t, Math.max(0.35, b * beat * 1.6), 0.22); t += b * beat; });
+      // low harmony on the last note
+      chime(C / 2 * 2, t - 4 * beat, 1.6, 0.12);
+      // sleigh bells shaking along to the beat
+      for (let i = 0; i < 18; i++) bells(start + i * beat, i % 2 ? 0.1 : 0.18);
+    }
+    return { unlock, tick, fanfare };
+  })();
+
+  /* ---------------- lights around the machine ---------------- */
+  (function lights() {
+    const el = $('lights'); let html = '';
+    const n = 14;
+    for (let i = 0; i <= n; i++) {
+      const p = (i / n * 100).toFixed(2) + '%';
+      html += '<i style="left:' + p + ';top:-5px"></i><i style="left:' + p + ';bottom:-5px"></i>';
+    }
+    for (let i = 1; i < 5; i++) {
+      const p = (i / 5 * 100).toFixed(2) + '%';
+      html += '<i style="top:' + p + ';left:-5px"></i><i style="top:' + p + ';right:-5px"></i>';
+    }
+    el.innerHTML = html;
+  })();
+
+  /* ---------------- drawer ---------------- */
+  function openDrawer(focusPaste) {
+    $('sheetBox').classList.toggle('hidden', !cfg.SHEET_URL);
+    $('drawer').classList.remove('hidden');
+    if (focusPaste || !cfg.SHEET_URL) setTimeout(() => $('pasteBox').focus(), 50);
+  }
+  function closeDrawer() { $('drawer').classList.add('hidden'); }
+
+  $('namesBtn').addEventListener('click', () => openDrawer());
+  $('doneBtn').addEventListener('click', closeDrawer);
+  $('drawer').addEventListener('click', e => { if (e.target === $('drawer')) closeDrawer(); });
+  $('reloadBtn').addEventListener('click', reloadSheet);
+  $('usePasteBtn').addEventListener('click', () => {
+    const list = cleanList($('pasteBox').value.split(/\r?\n/));
+    if (!list.length) { setStatus('Paste at least one name first.', true); return; }
+    store.set('pasted', list); store.set('source', 'paste');
+    setEntries(list, 'paste');
+    closeDrawer();
+  });
+  $('resetBtn').addEventListener('click', () => {
+    if (!confirm('Clear all winners and start the raffle over?')) return;
+    winners = []; store.set('winners', winners); refresh();
+    setStatus('Winners list cleared. Everyone is back in the hat.');
+  });
+
+  /* ---------------- controls ---------------- */
+  $('spinBtn').addEventListener('click', spin);
+  $('againBtn').addEventListener('click', () => { closeOverlay(); setTimeout(spin, 250); });
+  $('closeBtn').addEventListener('click', closeOverlay);
+  $('noRepeat').addEventListener('change', () => { store.set('noRepeat', $('noRepeat').checked); refresh(); });
+  $('soundBtn').addEventListener('click', () => { soundOn = !soundOn; store.set('sound', soundOn); if (soundOn) audio.unlock(); refresh(); });
+
+  document.addEventListener('keydown', e => {
+    if (!$('drawer').classList.contains('hidden')) { if (e.key === 'Escape') closeDrawer(); return; }
+    if (e.key === 'Escape' && !$('overlay').classList.contains('hidden')) { closeOverlay(); return; }
+    if (e.code === 'Space' || e.key === 'Enter') {
+      if (e.target.tagName === 'BUTTON' && e.key === 'Enter') return;
+      e.preventDefault();
+      if (!$('overlay').classList.contains('hidden')) { closeOverlay(); setTimeout(spin, 250); }
+      else spin();
+    }
+  });
+
+  init();
+})();
+</script>
+<script src="../snow.js" data-flakes="45" data-z="-1"></script>
+</body>
+</html>

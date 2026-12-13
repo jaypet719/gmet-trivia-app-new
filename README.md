@@ -1,5 +1,21 @@
 # Springs Studio Christmas Trivia (Home of the Yetis)
 
+## What's on the site
+
+| Page | Address | What it is |
+|---|---|---|
+| **Home** | `/` | Tiles for all three games |
+| Trivia: big screen | `/leaderboard.html` | Projector: QR code to join, live scores |
+| Trivia: host | `/host.html` | Your controls (PIN-protected) |
+| Trivia: players | `/play.html` | What the QR code opens on phones |
+| **Taboo** | `/taboo/` | 2-minute round timer, Nope/Pass, saved round scores (`/taboo/rules.html` for the rules) |
+| **Raffle** | `/raffle/` | Slot-machine name picker. Names come from the Google Sheet in `site/raffle/config.js`, or paste them in with 📝 Names |
+
+All pages share the Yeti art in `site/img/` and the falling snow in `site/snow.js`.
+
+> **Raffle privacy:** `site/raffle/config.js` holds the link to your names Sheet. If this GitHub repo is public, anyone could find it. Make the repo private, or clear `SHEET_URL` and paste the names in on the day.
+
+
 Same game, same look, same host-led flow. The Google Sheet backend is replaced by a real database (Supabase), and the site is hosted on Cloudflare Pages.
 
 **What's better**
@@ -11,7 +27,8 @@ Same game, same look, same host-led flow. The Google Sheet backend is replaced b
 ```
 supabase/setup.sql   ← paste into Supabase once
 site/                ← upload this folder to Cloudflare Pages
-  index.html         ← player page (phones; this is what the QR code opens)
+  index.html         ← home page with all three games
+  play.html          ← trivia player page (phones; this is what the QR code opens)
   host.html          ← host controls (PIN-protected)
   leaderboard.html   ← big screen with the "Scan to play" QR code
   config.js          ← your Supabase URL and public key go here

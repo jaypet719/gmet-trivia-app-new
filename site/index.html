@@ -4,301 +4,93 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#33006F">
-  <title>Springs Studio Christmas Trivia</title>
+  <meta name="robots" content="noindex">
+  <title>Springs Studio Christmas Games</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&display=swap" rel="stylesheet">
   <link rel="icon" type="image/png" href="img/yeti-icon.png">
   <link rel="apple-touch-icon" href="img/yeti-icon.png">
   <link rel="stylesheet" href="styles.css">
+  <style>
+    .home {
+      min-height: 100dvh;
+      background:
+        radial-gradient(circle at 15% 0%, rgba(124,194,66,.18), transparent 40%),
+        linear-gradient(180deg, #5A2BA3 0, #3F0D82 300px, var(--cream) 300px);
+      padding-bottom: 40px;
+    }
+    .home > :not(.snow) { position: relative; z-index: 1; }
+    .hero { max-width: 1100px; margin: 0 auto; padding: 26px 22px 0; display: flex; align-items: center; gap: 22px; color: #fff; }
+    .hero img { width: clamp(110px, 15vw, 170px); flex: none; filter: drop-shadow(0 8px 18px rgba(0,0,0,.3)); }
+    .hero .tag { color: var(--gold); font-family: var(--display); font-weight: 800; text-transform: uppercase; letter-spacing: 1px; font-size: clamp(13px, 1.4vw, 17px); }
+    .hero h1 { font-family: var(--display); font-weight: 800; font-size: clamp(30px, 4.6vw, 54px); margin: 4px 0 6px; line-height: 1.05; }
+    .hero h1 span { color: var(--gold); }
+    .hero p { margin: 0; color: rgba(255,255,255,.82); font-size: clamp(15px, 1.5vw, 18px); }
+
+    .games { max-width: 1100px; margin: 26px auto 0; padding: 0 22px; display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 20px; }
+    .game {
+      background: #fff; border-radius: 22px; box-shadow: 0 12px 40px rgba(51,0,111,.16);
+      padding: 22px; display: flex; flex-direction: column; text-align: center;
+      border-top: 6px solid var(--green);
+    }
+    .game.taboo { border-top-color: var(--berry); }
+    .game.raffle { border-top-color: var(--pine-3); }
+    .game img { width: 100%; max-width: 240px; height: 170px; object-fit: contain; margin: 0 auto 10px; }
+    .game h2 { font-family: var(--display); font-weight: 800; margin: 0 0 6px; font-size: 26px; color: var(--pine); }
+    .game p { color: var(--muted); margin: 0 0 16px; line-height: 1.45; flex: 1; }
+    .game .btn { display: block; text-decoration: none; margin-top: 0; }
+    .game .btn + .btn, .game .btn-row + .btn { margin-top: 10px; }
+    .game .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+    .game .btn-row .btn { margin: 0; padding: 12px 10px; font-size: 15px; }
+    .btn.red { background: var(--berry); }
+    .btn.purple { background: var(--pine); }
+    .btn.light { background: var(--cream); color: var(--pine); }
+    .btn:focus-visible { outline: 3px solid var(--pine-3); outline-offset: 3px; }
+
+    .foot { text-align: center; margin-top: 34px; font-family: var(--display); font-weight: 800; text-transform: uppercase; letter-spacing: .8px; color: var(--pine); font-size: 15px; }
+    .foot b { color: var(--green); }
+  </style>
 </head>
-<body class="player">
-  <header>
-    <div class="brand" id="brand">Springs Studio <span>Christmas Trivia</span></div>
-    <div class="chip hidden" id="scoreChip">Score <b id="scoreNum">0</b></div>
+<body class="home">
+  <header class="hero">
+    <img src="img/yeti-santa.svg" alt="Springs Studio Yeti in a Santa hat">
+    <div>
+      <div class="tag">Home of the Yetis · Merry Christmas!</div>
+      <h1>Springs Studio <span>Christmas Games</span></h1>
+      <p>Pick a game. Each one opens full screen, ready for the projector.</p>
+    </div>
   </header>
 
-  <main class="card">
-    <!-- Loading -->
-    <section id="vLoading"><div class="spinner"></div></section>
-
-    <!-- Error -->
-    <section id="vError" class="hidden center">
-      <img class="art" src="img/yeti-question.svg" alt="">
-      <h2>Hmm, something's not right</h2>
-      <p class="sub" id="errText"></p>
-      <button class="btn secondary" onclick="location.reload()">Try again</button>
-    </section>
-
-    <!-- Join -->
-    <section id="vJoin" class="hidden">
-      <img class="art" src="img/yeti-laptop.svg" alt="">
-      <h1 class="center">Welcome, Yeti! 🎄</h1>
-      <p class="sub center">Enter your name to join. The host will put up one question at a time, so keep this page open.</p>
-      <form id="joinForm" autocomplete="off">
-        <label for="nameInput">Your name</label>
-        <input type="text" id="nameInput" maxlength="30" placeholder="e.g. Maria G." required>
-        <button class="btn" id="joinBtn" type="submit">Join the game</button>
-      </form>
-      <div class="notice hidden" id="joinMsg"></div>
-    </section>
-
-    <!-- Lobby -->
-    <section id="vWait" class="hidden center">
-      <img class="art" src="img/yeti-laptop.svg" alt="">
-      <h2>You're in, <span id="waitName"></span>!</h2>
-      <p class="sub">Hang tight. The first question will pop up here as soon as the host starts the game.</p>
-      <div class="waiting"><span></span><span></span><span></span></div>
-    </section>
-
-    <!-- Question (open or revealed) -->
-    <section id="vQuestion" class="hidden">
-      <div class="progress"><span id="qCount"></span><span class="pill" id="qPhase"></span></div>
-      <div class="bar"><div id="qBar"></div></div>
-      <h2 id="qText"></h2>
-      <div class="options" id="qOptions"></div>
-      <button class="btn" id="submitBtn" disabled>Lock in answer</button>
-      <div class="locked hidden" id="qLocked">
-        <img src="img/yeti-monitor.svg" alt="">
-        <div><b>Answer locked in!</b><br>Waiting for the host to reveal the answer…<span class="sending hidden" id="sending">Sending…</span></div>
+  <main class="games">
+    <section class="game trivia">
+      <img src="img/yeti-question.svg" alt="">
+      <h2>Christmas Trivia</h2>
+      <p>Everyone plays on their phone. Put the big screen up, scan the QR code to join, and run the game from Host controls.</p>
+      <a class="btn" href="leaderboard.html">📺 Big screen</a>
+      <div class="btn-row">
+        <a class="btn purple" href="host.html">🎛 Host controls</a>
+        <a class="btn light" href="play.html">📱 Player page</a>
       </div>
-      <div class="feedback hidden" id="qFeedback"></div>
-      <div class="notice hidden" id="qMsg"></div>
     </section>
 
-    <!-- Game over -->
-    <section id="vDone" class="hidden center">
-      <img class="art" src="img/yeti-monitor.svg" alt="">
-      <h1>That's a wrap! 🎁</h1>
-      <p class="sub" style="margin-bottom:0">Your final score</p>
-      <div class="big-score"><span id="doneScore">0</span><small> / <span id="doneTotal">0</span></small></div>
-      <p class="sub" id="doneRank" style="margin-top:16px">Check the big screen for the winner!</p>
-      <div class="tagline">Merry Christmas, <b>Yetis!</b></div>
+    <section class="game taboo">
+      <img src="img/yeti-laptop.svg" alt="">
+      <h2>Christmas Taboo</h2>
+      <p>A 2-minute round timer with Nope and Pass buttons. A round ends at 6 points, and every round's score is saved.</p>
+      <a class="btn red" href="taboo/">⏱ Play Taboo</a>
+      <a class="btn light" href="taboo/rules.html">📜 Rules</a>
     </section>
 
-    <div class="center"><button class="link hidden" id="switchBtn">Not you? Switch player</button></div>
+    <section class="game raffle">
+      <img src="img/yeti-monitor.svg" alt="">
+      <h2>Christmas Raffle</h2>
+      <p>A slot-machine name picker that reads names from the Google Sheet and keeps a list of every winner.</p>
+      <a class="btn purple" href="raffle/">🎁 Open the Raffle</a>
+    </section>
   </main>
-  <div class="err hidden" id="conn">Reconnecting…</div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="config.js"></script>
-<script src="api.js"></script>
-<script src="snow.js" data-flakes="26"></script>
-<script>
-(function () {
-  const cfg = window.TRIVIA_CONFIG;
-  const api = window.TriviaApi;
-  const KEY = 'gmetTrivia.supabase.v1';
-  const SAFETY_REFRESH = 5000;    // backup check in case a live update is ever missed
-  const $ = id => document.getElementById(id);
+  <div class="foot">Yetis may wander but are never lost · <b>Be a powerful Yeti</b></div>
 
-  document.title = cfg.TITLE;
-  $('brand').innerHTML = '<img class="brand-logo" src="img/yeti-santa.svg" alt=""><span class="brand-text">' + esc(cfg.TITLE).replace(/(\S+\s+\S+)$/, '<span>$1</span>') + '</span>';
-
-  let me = load();      // { gameId, token, name, answers: { [q]: 'A' } }
-  let S = null;         // latest game state
-  let shownKey = '';    // what's on screen now, so updates don't redraw needlessly
-  let selected = null;
-  let rankFetchedFor = '';
-  let refreshTimer = null;
-
-  function load() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(me)); } catch (e) {} }
-  function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
-  function show(view) {
-    ['vLoading', 'vError', 'vJoin', 'vWait', 'vQuestion', 'vDone'].forEach(v => $(v).classList.toggle('hidden', v !== view));
-    const joined = !!me.name;
-    $('scoreChip').classList.toggle('hidden', !joined || view === 'vJoin' || view === 'vError');
-    $('switchBtn').classList.toggle('hidden', !joined || view === 'vLoading' || view === 'vError');
-  }
-  function fail(msg) { $('errText').textContent = msg; show('vError'); shownKey = 'error'; }
-
-  function score() {
-    if (!S) return 0;
-    return (S.answers || []).reduce((n, correct, i) => n + (me.answers[i + 1] === correct ? 1 : 0), 0);
-  }
-
-  // ---------- Game state: live updates + a slow backup check ----------
-  async function refresh(first) {
-    clearTimeout(refreshTimer);
-    try {
-      apply(await api.getGame());
-      if (first) api.watchGame(apply, up => {
-        $('conn').classList.toggle('hidden', up);
-        if (up) refresh();          // catch anything missed while the link was down
-      });
-    } catch (e) {
-      if (first) return fail('Couldn\'t reach the game. Check your connection and try again.');
-      $('conn').classList.remove('hidden');
-    }
-    refreshTimer = setTimeout(refresh, SAFETY_REFRESH + Math.random() * 2000);
-  }
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && S) refresh(); });
-
-  function apply(data) {
-    if (S && data.gameId === S.gameId && data.updatedAt < S.updatedAt) return;   // ignore an older update
-    // The host reset the game → this phone starts fresh.
-    if (me.gameId && me.gameId !== data.gameId) me = {};
-    me.gameId = data.gameId;
-    me.answers = me.answers || {};
-    save();
-    S = data;
-    render();
-  }
-
-  function render(force) {
-    $('scoreNum').textContent = score();
-    if (!me.name || !me.token) {
-      if (shownKey !== 'join') { show('vJoin'); shownKey = 'join'; setTimeout(() => $('nameInput').focus(), 50); }
-      return;
-    }
-    const answered = me.answers[S.q] || '';
-    const key = [S.gameId, S.phase, S.q, answered, me.name].join('|');
-    if (key === shownKey && !force) return;
-    shownKey = key;
-
-    if (S.phase === 'lobby') { $('waitName').textContent = me.name; show('vWait'); return; }
-    if (S.phase === 'ended') return showDone();
-    if (!S.question) { $('waitName').textContent = me.name; show('vWait'); return; }
-    renderQuestion(answered);
-  }
-
-  // ---------- Join ----------
-  $('joinForm').addEventListener('submit', async e => {
-    e.preventDefault();
-    const name = $('nameInput').value.trim();
-    if (!name) return;
-    $('joinBtn').disabled = true; $('joinBtn').textContent = 'Joining…';
-    $('joinMsg').classList.add('hidden');
-    try {
-      const res = await api.rpc('join_game', { p_name: name, p_token: me.token || null });
-      if (!res.ok) throw Object.assign(new Error(res.error), { friendly: true });
-      if (me.gameId && String(res.gameId) !== me.gameId) await refresh();
-      me.name = res.name; me.token = res.token; me.gameId = String(res.gameId); me.answers = me.answers || {};
-      save();
-      render(true);
-    } catch (err) {
-      $('joinMsg').textContent = err.friendly ? err.message : 'Couldn\'t join. Please try again.';
-      $('joinMsg').classList.remove('hidden');
-    } finally {
-      $('joinBtn').disabled = false; $('joinBtn').textContent = 'Join the game';
-    }
-  });
-
-  // ---------- Question ----------
-  function renderQuestion(answered) {
-    const q = S.question;
-    const revealed = S.phase === 'revealed';
-    const correct = revealed ? S.answers[S.q - 1] : null;
-    selected = null;
-
-    $('qCount').textContent = 'Question ' + S.q + ' of ' + S.total;
-    $('qPhase').textContent = revealed ? 'Answer revealed' : 'Answers open';
-    $('qPhase').className = 'pill ' + (revealed ? 'closed' : 'open');
-    $('qBar').style.width = ((revealed ? S.q : S.q - 1) / Math.max(1, S.total) * 100) + '%';
-    $('qText').textContent = q.text;
-
-    $('qOptions').innerHTML = q.options.map(o => {
-      let cls = 'opt';
-      if (revealed) {
-        if (o.letter === correct) cls += ' correct';
-        else if (o.letter === answered) cls += ' wrong';
-        else cls += ' dim';
-      } else if (o.letter === answered) cls += ' selected';
-      const locked = revealed || answered;
-      return '<button class="' + cls + '" data-letter="' + o.letter + '"' + (locked ? ' disabled' : '') + '>' +
-        '<span class="letter">' + o.letter + '</span><span>' + esc(o.text) + '</span></button>';
-    }).join('');
-
-    const canAnswer = !revealed && !answered;
-    $('submitBtn').classList.toggle('hidden', !canAnswer);
-    $('submitBtn').disabled = true;
-    $('qLocked').classList.toggle('hidden', !(!revealed && answered));
-    $('qMsg').classList.add('hidden');
-
-    const fb = $('qFeedback');
-    if (revealed) {
-      const right = q.options.find(o => o.letter === correct);
-      const ans = correct + (right ? ': ' + right.text : '');
-      if (!answered) { fb.className = 'feedback meh'; fb.textContent = 'Time\'s up! You didn\'t answer this one. The answer was ' + ans + '.'; }
-      else if (answered === correct) { fb.className = 'feedback good'; fb.textContent = 'Correct! 🎉 Nice work. Get ready for the next one…'; }
-      else { fb.className = 'feedback bad'; fb.textContent = 'Not quite. The answer was ' + ans + '. Get ready for the next one…'; }
-    } else fb.className = 'feedback hidden';
-
-    show('vQuestion');
-    window.scrollTo(0, 0);
-  }
-
-  $('qOptions').addEventListener('click', e => {
-    const btn = e.target.closest('.opt');
-    if (!btn || btn.disabled) return;
-    selected = btn.dataset.letter;
-    document.querySelectorAll('#qOptions .opt').forEach(b => b.classList.toggle('selected', b === btn));
-    $('submitBtn').disabled = false;
-  });
-
-  $('submitBtn').addEventListener('click', async () => {
-    if (!selected || !S || S.phase !== 'open') return;
-    const qn = S.q, pick = selected;
-    $('qMsg').classList.add('hidden');
-
-    // Show "locked in" straight away and send in the background.
-    me.answers[qn] = pick; save();
-    render(true);
-    $('sending').classList.remove('hidden');
-
-    let res;
-    try { res = await api.rpc('submit_answer', { p_token: me.token, p_q: qn, p_answer: pick }); }
-    catch (err) { res = { ok: false, error: 'Couldn\'t send your answer. Pick it again and tap "Lock in answer".' }; }
-    $('sending').classList.add('hidden');
-
-    if (res.ok) {
-      if (res.answer && res.answer !== pick) { me.answers[qn] = res.answer; save(); render(true); }
-      return;
-    }
-    // It didn't count, so undo the locked-in screen.
-    delete me.answers[qn]; save();
-    if (res.notJoined) { me.name = ''; me.token = ''; save(); shownKey = ''; render(true); return; }
-    if (!S || S.q !== qn) return;
-    render(true);
-    if (res.closed) {
-      $('qMsg').textContent = 'Too late — answers for this question just closed.';
-      $('submitBtn').classList.add('hidden');
-    } else {
-      $('qMsg').textContent = res.error || 'Something went wrong. Try again.';
-    }
-    $('qMsg').classList.remove('hidden');
-  });
-
-  // ---------- Game over ----------
-  function showDone() {
-    $('doneScore').textContent = score();
-    $('doneTotal').textContent = S.answers.length || S.total;
-    show('vDone');
-    if (rankFetchedFor === S.gameId) return;
-    rankFetchedFor = S.gameId;
-    setTimeout(async () => {   // spread 75 phones out over a couple of seconds
-      try {
-        const r = await api.rpc('my_result', { p_token: me.token });
-        if (r && r.ok) {
-          $('doneScore').textContent = r.score;
-          $('doneRank').textContent = r.rank === 1
-            ? '🏆 You won! First place out of ' + r.players + ' players!'
-            : 'You finished #' + r.rank + ' of ' + r.players + ' players. Check the big screen for the winner!';
-        }
-      } catch (e) {}
-    }, Math.random() * 2500);
-  }
-
-  $('switchBtn').addEventListener('click', () => {
-    if (!confirm('Switch player? Your answers stay on the leaderboard, but this phone will start over as someone new.')) return;
-    me = { gameId: me.gameId, answers: {} }; save();
-    shownKey = ''; render(true);
-  });
-
-  // ---------- Start ----------
-  if (!api.isConfigured()) fail('This game isn\'t connected yet. The organizer needs to add the Supabase details to config.js.');
-  else { show('vLoading'); refresh(true); }
-})();
-</script>
+<script src="snow.js" data-flakes="30"></script>
 </body>
 </html>
