@@ -41,12 +41,14 @@
     .game .btn { display: block; text-decoration: none; margin-top: 0; }
     .game .btn + .btn, .game .btn-row + .btn { margin-top: 10px; }
     .game .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
-    .game .btn-row .btn { margin: 0; padding: 12px 10px; font-size: 15px; }
+    .game .btn-row .btn { margin: 0; padding: 12px 4px; font-size: 14px; white-space: nowrap; }
     .btn.red { background: var(--berry); }
     .btn.purple { background: var(--pine); }
     .btn.light { background: var(--cream); color: var(--pine); }
     .btn:focus-visible { outline: 3px solid var(--pine-3); outline-offset: 3px; }
 
+    .ext { font-size: .85em; opacity: .8; margin-left: 2px; }
+    .newtab { font-size: 13px; color: var(--muted); margin-top: 8px; }
     .foot { text-align: center; margin-top: 34px; font-family: var(--display); font-weight: 800; text-transform: uppercase; letter-spacing: .8px; color: var(--pine); font-size: 15px; }
     .foot b { color: var(--green); }
   </style>
@@ -66,11 +68,12 @@
       <img src="img/yeti-question.svg" alt="">
       <h2>Christmas Trivia</h2>
       <p>Everyone plays on their phone. Put the big screen up, scan the QR code to join, and run the game from Host controls.</p>
-      <a class="btn" href="leaderboard.html">📺 Big screen</a>
+      <a class="btn" href="leaderboard.html" target="_blank" rel="noopener" title="Opens in a new tab">📺 Big screen <span class="ext" aria-label="(opens in a new tab)">↗</span></a>
       <div class="btn-row">
-        <a class="btn purple" href="host.html">🎛 Host controls</a>
-        <a class="btn light" href="play.html">📱 Player page</a>
+        <a class="btn purple" href="host.html" target="_blank" rel="noopener" title="Opens in a new tab">🎛 Host controls <span class="ext" aria-label="(opens in a new tab)">↗</span></a>
+        <a class="btn light" href="play.html" target="_blank" rel="noopener" title="Opens in a new tab">📱 Player page <span class="ext" aria-label="(opens in a new tab)">↗</span></a>
       </div>
+      <div class="newtab">↗ Each opens in a new tab, so this page stays open.</div>
     </section>
 
     <section class="game taboo">
