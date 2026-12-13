@@ -185,6 +185,7 @@
     .drawer .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
     .drawer .row .btn { font-size: 15px; padding: 11px 16px; }
     .drawer hr { border: 0; border-top: 1px solid var(--line); margin: 20px 0; }
+    .drawer .count { color: var(--muted); font-size: 14px; margin-top: 6px; }
     .danger { background: transparent; border: 0; color: var(--berry); text-decoration: underline; padding: 8px 0; font-size: 14px; }
 
     @media (max-width: 800px) {
@@ -256,16 +257,13 @@
     <div class="box">
       <h2>Names in the hat</h2>
       <div class="status" id="srcStatus"></div>
-      <div id="sheetBox">
-        <p>Names come from column A of your Google Sheet. After editing the Sheet, click reload.</p>
-        <div class="row"><button class="btn" id="reloadBtn">↻ Reload from Google Sheet</button></div>
-        <hr>
-      </div>
-      <p><b>Or paste names</b>, one per line. Someone listed twice gets two entries.</p>
+      <p>Type or paste names, <b>one per line</b>. Add late arrivals or fix a typo any time, then save.
+        Someone listed twice gets two entries. Names are kept in this browser, even after a refresh.</p>
       <textarea id="pasteBox" placeholder="Maria G.&#10;Tom B.&#10;Priya S.&#10;…"></textarea>
+      <div class="count" id="nameCount"></div>
       <div class="row">
-        <button class="btn gold" id="usePasteBtn">Use these names</button>
-        <button class="btn ghost" id="doneBtn">Done</button>
+        <button class="btn gold" id="usePasteBtn">Save names</button>
+        <button class="btn ghost" id="doneBtn">Cancel</button>
       </div>
       <hr>
       <button class="danger" id="resetBtn">Clear the winners list (start the raffle over)</button>
@@ -308,95 +306,23 @@
   $('noRepeat').checked = store.get('noRepeat', true);
 
   /* ---------------- names ---------------- */
-  function parseCsv(text) {
-    const rows = []; let row = [], cell = '', q = false;
-    for (let i = 0; i < text.length; i++) {
-      const c = text[i];
-      if (q) {
-        if (c === '"' && text[i + 1] === '"') { cell += '"'; i++; }
-        else if (c === '"') q = false;
-        else cell += c;
-      } else if (c === '"') q = true;
-      else if (c === ',') { row.push(cell); cell = ''; }
-      else if (c === '\n' || c === '\r') {
-        if (c === '\r' && text[i + 1] === '\n') i++;
-        row.push(cell); rows.push(row); row = []; cell = '';
-      } else cell += c;
-    }
-    if (cell || row.length) { row.push(cell); rows.push(row); }
-    return rows;
-  }
-
   function cleanList(list) {
     const out = list.map(s => String(s || '').trim()).filter(Boolean);
     if (out.length && /^(names?|full ?names?|participants?|attendees?|entries|entrants?)$/i.test(out[0])) out.shift();
     return out;
   }
 
-  // Accepts a normal Sheet link (shared "Anyone with the link") or a "Publish to web" link.
-  function csvUrl(u) {
-    u = String(u || '').trim();
-    if (!u) return '';
-    if (/\/spreadsheets\/d\/e\//.test(u)) {
-      u = u.replace('/pubhtml', '/pub');
-      if (!/output=csv/.test(u)) u += (u.includes('?') ? '&' : '?') + 'output=csv';
-      return u;
-    }
-    const id = (u.match(/\/spreadsheets\/d\/([a-zA-Z0-9_-]+)/) || [])[1];
-    if (!id) return u; // assume it's already a CSV link
-    const gid = (u.match(/[#&?]gid=(\d+)/) || [])[1];
-    return 'https://docs.google.com/spreadsheets/d/' + id + '/gviz/tq?tqx=out:csv' + (gid ? '&gid=' + gid : '');
-  }
-
-  async function loadFromSheet() {
-    const url = csvUrl(cfg.SHEET_URL);
-    if (!url) throw new Error('No Sheet link in config.js');
-    const res = await fetch(url + (url.includes('?') ? '&' : '?') + 't=' + Date.now());
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    const text = await res.text();
-    if (/^\s*</.test(text)) throw new Error('Google returned a web page instead of names. Is the Sheet shared as "Anyone with the link"?');
-    return cleanList(parseCsv(text).map(r => r[0]));
-  }
-
-  async function init() {
-    const pasted = store.get('pasted', null);
-    if (store.get('source', '') === 'paste' && pasted && pasted.length) {
-      setEntries(pasted, 'paste');
-    } else if (cfg.SHEET_URL) {
-      await reloadSheet();
-    } else if (pasted && pasted.length) {
-      setEntries(pasted, 'paste');
-    } else {
-      setEntries([], 'none');
-      openDrawer();
-    }
-  }
-
-  async function reloadSheet() {
-    $('reloadBtn').disabled = true;
-    setStatus('Loading names from Google Sheet…');
-    try {
-      const list = await loadFromSheet();
-      if (!list.length) throw new Error('The Sheet\'s column A is empty.');
-      store.set('source', 'sheet');
-      setEntries(list, 'sheet');
-    } catch (e) {
-      setStatus('Couldn\'t load the Google Sheet: ' + e.message, true);
-      if (!entries.length) {
-        const pasted = store.get('pasted', null);
-        if (pasted && pasted.length) setEntries(pasted, 'paste', true);
-        else openDrawer(true);
-      }
-    }
-    $('reloadBtn').disabled = false;
+  function init() {
+    const saved = store.get('pasted', null);
+    if (saved && saved.length) setEntries(saved, 'paste');
+    else { setEntries([], 'none'); openDrawer(); }
   }
 
   function setEntries(list, src, keepStatus) {
     entries = list; source = src;
     if (!keepStatus) {
-      if (src === 'sheet') setStatus('✅ ' + list.length + ' names loaded from your Google Sheet at ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + '.');
-      else if (src === 'paste') setStatus('✅ Using ' + list.length + ' pasted names.');
-      else setStatus(cfg.SHEET_URL ? 'No names yet.' : 'No Google Sheet is set up in config.js, so paste names below to get started.');
+      if (src === 'paste') setStatus('✅ ' + list.length + (list.length === 1 ? ' name' : ' names') + ' in the hat.');
+      else setStatus('No names yet. Add them below to get started.');
     }
     if (src === 'paste') $('pasteBox').value = list.join('\n');
     idleStrip();
@@ -749,20 +675,25 @@
   })();
 
   /* ---------------- drawer ---------------- */
-  function openDrawer(focusPaste) {
-    $('sheetBox').classList.toggle('hidden', !cfg.SHEET_URL);
+  function countNames() {
+    const n = cleanList($('pasteBox').value.split(/\r?\n/)).length;
+    $('nameCount').textContent = n + (n === 1 ? ' name' : ' names') + ' in the list';
+  }
+  function openDrawer() {
+    $('pasteBox').value = entries.join('\n');   // always start from the saved list
+    countNames();
     $('drawer').classList.remove('hidden');
-    if (focusPaste || !cfg.SHEET_URL) setTimeout(() => $('pasteBox').focus(), 50);
+    setTimeout(() => $('pasteBox').focus(), 50);
   }
   function closeDrawer() { $('drawer').classList.add('hidden'); }
 
   $('namesBtn').addEventListener('click', () => openDrawer());
   $('doneBtn').addEventListener('click', closeDrawer);
   $('drawer').addEventListener('click', e => { if (e.target === $('drawer')) closeDrawer(); });
-  $('reloadBtn').addEventListener('click', reloadSheet);
+  $('pasteBox').addEventListener('input', countNames);
   $('usePasteBtn').addEventListener('click', () => {
     const list = cleanList($('pasteBox').value.split(/\r?\n/));
-    if (!list.length) { setStatus('Paste at least one name first.', true); return; }
+    if (!list.length) { setStatus('Add at least one name first.', true); return; }
     store.set('pasted', list); store.set('source', 'paste');
     setEntries(list, 'paste');
     closeDrawer();

@@ -9,7 +9,7 @@
 | Trivia: host | `/host.html` | Your controls (PIN-protected) |
 | Trivia: players | `/play.html` | What the QR code opens on phones |
 | **Taboo** | `/taboo/` | 2-minute round timer, Nope/Pass, saved round scores (`/taboo/rules.html` for the rules) |
-| **Raffle** | `/raffle/` | Slot-machine name picker. Names come from the Google Sheet in `site/raffle/config.js`, or paste them in with 📝 Names |
+| **Raffle** | `/raffle/` | Slot-machine name picker. Type or paste the names in with 📝 Names; they're saved in that browser |
 
 All pages share the Yeti art in `site/img/` and the falling snow in `site/snow.js`.
 
@@ -20,7 +20,7 @@ To load them into an existing Supabase project, paste `supabase/christmas-movie-
 It replaces the current questions, and it only runs while the game is in the lobby or finished.
 You can still tweak any question afterwards with **✏️ Edit questions** on the host page.
 
-> **Raffle privacy:** `site/raffle/config.js` holds the link to your names Sheet. If this GitHub repo is public, anyone could find it. Make the repo private, or clear `SHEET_URL` and paste the names in on the day.
+> **Raffle names** are stored only in the browser you enter them in (not on GitHub or Supabase). Enter them on the laptop you'll run the raffle from.
 
 
 Same game, same look, same host-led flow. The Google Sheet backend is replaced by a real database (Supabase), and the site is hosted on Cloudflare Pages.
