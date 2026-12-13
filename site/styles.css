@@ -9,10 +9,10 @@
   --gold-soft: #EAF5DC;
   --green: #5FA50A;       /* Yeti green (buttons, highlights) */
   --green-dark: #4A8506;
-  --cream: #F4F2F8;
+  --cream: #EEE7F8;        /* light Christmas lavender */
   --ink: #232328;
   --muted: #6B6A75;
-  --line: #E2DFE9;
+  --line: #DED4EE;
   --ok: #4E8F0C;
   --ok-soft: #E3F3D3;
   --grey: #A09B9B;
@@ -36,8 +36,8 @@ button { font: inherit; cursor: pointer; }
 .player {
   min-height: 100dvh;
   background:
-    radial-gradient(circle at 15% 0%, rgba(124,194,66,.22), transparent 40%),
-    linear-gradient(180deg, var(--pine) 0, var(--pine) 190px, var(--cream) 190px);
+    radial-gradient(circle at 15% 0%, rgba(124,194,66,.18), transparent 40%),
+    linear-gradient(180deg, #5A2BA3 0, #3F0D82 190px, var(--cream) 190px);
 }
 .player header {
   color: #fff;
@@ -163,9 +163,9 @@ input[type=text]:focus { border-color: var(--pine-3); }
 .board {
   min-height: 100vh;
   background:
-    radial-gradient(circle at 85% -10%, rgba(124,194,66,.22), transparent 45%),
-    radial-gradient(circle at -10% 110%, rgba(160,155,155,.22), transparent 45%),
-    var(--pine);
+    radial-gradient(circle at 85% -10%, rgba(124,194,66,.20), transparent 45%),
+    radial-gradient(circle at -10% 110%, rgba(255,255,255,.14), transparent 50%),
+    linear-gradient(160deg, #7447BD 0%, #5A2BA3 50%, #46168F 100%);
   color: #fff;
   padding: 3vh 3vw;
   display: flex;
@@ -324,3 +324,15 @@ h1, h2 { font-weight: 800; letter-spacing: -.2px; }
 .tagline b { color: var(--pine); }
 .brand .brand-text { color: #fff; font-size: 19px; line-height: 1.15; }
 .brand .brand-text span { color: var(--gold); }
+
+
+/* ---------- Christmas: lighter purple + snow ---------- */
+.player > :not(.snow):not(.err), .board > :not(.snow):not(.err) { position: relative; z-index: 1; }
+.err { z-index: 5; }
+.brand-logo { width: 46px; height: 46px; }
+.board-head h1 { font-size: clamp(26px, 3vw, 52px); line-height: 1.05; }
+.board-art.logo { height: clamp(120px, 13vw, 210px); }
+.pod, .row { background: rgba(255,255,255,.12); }
+.qr-box .cap { color: var(--pine); }
+.brand .brand-text { font-size: 18px; }
+.brand .brand-text span { white-space: nowrap; }

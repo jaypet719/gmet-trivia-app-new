@@ -13,7 +13,7 @@
 </head>
 <body class="player host">
   <header>
-    <div class="brand" id="brand">Springs Studio <span>Trivia</span></div>
+    <div class="brand" id="brand">Springs Studio <span>Christmas Trivia</span></div>
     <div class="chip">Host controls</div>
   </header>
 
@@ -95,6 +95,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
 <script src="api.js"></script>
+<script src="snow.js" data-flakes="18"></script>
 <script>
 (function () {
   const cfg = window.TRIVIA_CONFIG;
@@ -102,7 +103,7 @@
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   document.title = cfg.TITLE + ' — Host';
-  $('brand').innerHTML = '<img class="brand-logo" src="img/yeti-logo.png" alt=""><span class="brand-text">' + esc(cfg.TITLE).replace(/(\S+)$/, '<span>$1</span>') + '</span>';
+  $('brand').innerHTML = '<img class="brand-logo" src="img/yeti-santa.svg" alt=""><span class="brand-text">' + esc(cfg.TITLE).replace(/(\S+\s+\S+)$/, '<span>$1</span>') + '</span>';
 
   let pin = sessionStorage.getItem('gmetHostPin') || '';
   let H = null;       // latest host status

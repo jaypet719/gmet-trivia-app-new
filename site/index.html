@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#33006F">
-  <title>Springs Studio Trivia</title>
+  <title>Springs Studio Christmas Trivia</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&display=swap" rel="stylesheet">
   <link rel="icon" type="image/png" href="img/yeti-icon.png">
@@ -13,7 +13,7 @@
 </head>
 <body class="player">
   <header>
-    <div class="brand" id="brand">Springs Studio <span>Trivia</span></div>
+    <div class="brand" id="brand">Springs Studio <span>Christmas Trivia</span></div>
     <div class="chip hidden" id="scoreChip">Score <b id="scoreNum">0</b></div>
   </header>
 
@@ -32,7 +32,7 @@
     <!-- Join -->
     <section id="vJoin" class="hidden">
       <img class="art" src="img/yeti-laptop.svg" alt="">
-      <h1 class="center">Welcome, Yeti!</h1>
+      <h1 class="center">Welcome, Yeti! 🎄</h1>
       <p class="sub center">Enter your name to join. The host will put up one question at a time, so keep this page open.</p>
       <form id="joinForm" autocomplete="off">
         <label for="nameInput">Your name</label>
@@ -68,11 +68,11 @@
     <!-- Game over -->
     <section id="vDone" class="hidden center">
       <img class="art" src="img/yeti-monitor.svg" alt="">
-      <h1>That's a wrap!</h1>
+      <h1>That's a wrap! 🎁</h1>
       <p class="sub" style="margin-bottom:0">Your final score</p>
       <div class="big-score"><span id="doneScore">0</span><small> / <span id="doneTotal">0</span></small></div>
       <p class="sub" id="doneRank" style="margin-top:16px">Check the big screen for the winner!</p>
-      <div class="tagline">Be a <b>powerful</b> Yeti</div>
+      <div class="tagline">Merry Christmas, <b>Yetis!</b></div>
     </section>
 
     <div class="center"><button class="link hidden" id="switchBtn">Not you? Switch player</button></div>
@@ -82,6 +82,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
 <script src="api.js"></script>
+<script src="snow.js" data-flakes="26"></script>
 <script>
 (function () {
   const cfg = window.TRIVIA_CONFIG;
@@ -91,7 +92,7 @@
   const $ = id => document.getElementById(id);
 
   document.title = cfg.TITLE;
-  $('brand').innerHTML = '<img class="brand-logo" src="img/yeti-logo.png" alt=""><span class="brand-text">' + esc(cfg.TITLE).replace(/(\S+)$/, '<span>$1</span>') + '</span>';
+  $('brand').innerHTML = '<img class="brand-logo" src="img/yeti-santa.svg" alt=""><span class="brand-text">' + esc(cfg.TITLE).replace(/(\S+\s+\S+)$/, '<span>$1</span>') + '</span>';
 
   let me = load();      // { gameId, token, name, answers: { [q]: 'A' } }
   let S = null;         // latest game state

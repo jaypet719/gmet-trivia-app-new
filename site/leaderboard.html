@@ -13,10 +13,10 @@
 </head>
 <body class="board">
   <div class="board-head">
-    <img class="board-art logo" src="img/yeti-logo.png" alt="Springs Studio Yetis">
+    <img class="board-art logo" src="img/yeti-santa.svg" alt="Springs Studio Yetis">
     <div class="board-title">
-      <div class="board-tag">Home of the Yetis</div>
-      <h1 id="title">Springs Studio <span>Trivia</span></h1>
+      <div class="board-tag">Home of the Yetis · Merry Christmas!</div>
+      <h1 id="title">Springs Studio <span>Christmas Trivia</span></h1>
       <div class="board-meta">
         <span class="status"><span class="dot closed" id="dot"></span><span id="statusText">Connecting…</span></span>
         <span class="sep">·</span>
@@ -34,7 +34,7 @@
   <div class="rest" id="rest"></div>
   <div class="empty hidden" id="empty">
     <img src="img/yeti-laptop.svg" alt="">
-    <div>Waiting for Yetis to join…</div>
+    <div>Waiting for Yetis to join… 🎄</div>
   </div>
   <div class="board-foot">Yetis may wander but are never lost · <b>Be a powerful Yeti</b></div>
   <div class="err hidden" id="err">Reconnecting…</div>
@@ -42,6 +42,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
 <script src="api.js"></script>
+<script src="snow.js" data-flakes="55"></script>
 <script>
 (function () {
   const cfg = window.TRIVIA_CONFIG;
@@ -50,7 +51,7 @@
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   document.title = cfg.TITLE + ' — Leaderboard';
-  $('title').innerHTML = esc(cfg.TITLE).replace(/(\S+)$/, '<span>$1</span>');
+  $('title').innerHTML = esc(cfg.TITLE).replace(/(\S+\s+\S+)$/, '<span>$1</span>');
 
   // QR code pointing to the player page
   const playerUrl = cfg.PLAYER_URL || new URL('./', location.href).href;

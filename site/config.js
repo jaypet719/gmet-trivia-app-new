@@ -8,7 +8,7 @@ window.TRIVIA_CONFIG = {
   SUPABASE_KEY: 'sb_publishable_-5AIIa4-pmw4zl0xDpUZ_Q_ggftYG4e',
 
   // Shown at the top of every page
-  TITLE: 'Springs Studio Trivia',
+  TITLE: 'Springs Studio Christmas Trivia',
 
   // Optional: the link the QR code on the leaderboard points to.
   // Leave blank to use this site's player page automatically.
