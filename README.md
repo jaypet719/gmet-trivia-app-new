@@ -13,6 +13,13 @@
 
 All pages share the Yeti art in `site/img/` and the falling snow in `site/snow.js`.
 
+## Questions: Christmas movie trivia
+
+The game ships with 15 Christmas movie questions that get harder as you go: **1–5 easy, 6–10 medium, 11–15 hard**.
+To load them into an existing Supabase project, paste `supabase/christmas-movie-questions.sql` into **SQL Editor → New query → Run**.
+It replaces the current questions, and it only runs while the game is in the lobby or finished.
+You can still tweak any question afterwards with **✏️ Edit questions** on the host page.
+
 > **Raffle privacy:** `site/raffle/config.js` holds the link to your names Sheet. If this GitHub repo is public, anyone could find it. Make the repo private, or clear `SHEET_URL` and paste the names in on the day.
 
 

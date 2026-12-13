@@ -91,22 +91,28 @@ begin
   end if;
 end $$;
 
--- ---------- sample questions (only if there are none yet) ----------
+-- ---------- starting questions: Christmas movies, easy → hard (only if there are none yet) ----------
 
 insert into trivia_private.questions (n, text, a, b, c, d, correct)
 select * from (values
-  (1,  'In "The Twelve Days of Christmas," what is given on the first day?', 'Two turtle doves', 'A partridge in a pear tree', 'Five golden rings', 'Three French hens', 'B'),
-  (2,  'Which of these is NOT one of Santa''s original eight reindeer?', 'Comet', 'Cupid', 'Rudolph', 'Blitzen', 'C'),
-  (3,  'The poinsettia is native to which country?', 'Mexico', 'Brazil', 'Spain', 'Philippines', 'A'),
-  (4,  'In "A Christmas Carol," what is Scrooge''s first name?', 'Jacob', 'Ebenezer', 'Bob', 'Fezziwig', 'B'),
-  (5,  'In "Home Alone," where is the McCallister family flying to?', 'London', 'Rome', 'Paris', 'New York', 'C'),
-  (6,  'Which song is the best-selling single of all time?', 'Jingle Bell Rock', 'All I Want for Christmas Is You', 'White Christmas', 'Silent Night', 'C'),
-  (7,  'In "How the Grinch Stole Christmas," how many sizes does the Grinch''s heart grow?', 'Two', 'Three', 'Five', 'Ten', 'B'),
-  (8,  'Which country is credited with starting the Christmas tree tradition?', 'England', 'Norway', 'Germany', 'Canada', 'C'),
-  (9,  'In the movie "Elf," what is the name of Will Ferrell''s character?', 'Buddy', 'Jingle', 'Chip', 'Ralph', 'A'),
-  (10, 'Which of these was NOT a gift brought by the Magi?', 'Gold', 'Frankincense', 'Myrrh', 'Silver', 'D'),
-  (11, 'Eating what for Christmas dinner is a popular tradition in Japan?', 'Sushi', 'KFC fried chicken', 'Roast goose', 'Ramen', 'B'),
-  (12, 'In what year was the first commercial Christmas card sent in England?', '1776', '1843', '1901', '1925', 'B')
+  -- Easy
+  (1, 'In "Elf," what is the name of Will Ferrell''s character?', 'Buddy', 'Jingle', 'Chip', 'Ralph', 'A'),
+  (2, 'In "Home Alone," where is the McCallister family flying to when they leave Kevin behind?', 'London', 'Rome', 'Paris', 'New York', 'C'),
+  (3, 'In "A Christmas Story," what does Ralphie want more than anything for Christmas?', 'A bicycle', 'A Red Ryder BB gun', 'A sled', 'A train set', 'B'),
+  (4, 'In "How the Grinch Stole Christmas," what is the name of the Grinch''s dog?', 'Rex', 'Buddy', 'Spot', 'Max', 'D'),
+  (5, 'In "The Polar Express," where does the train take the children?', 'The North Pole', 'Santa''s workshop in Lapland', 'The South Pole', 'Toyland', 'A'),
+  -- Medium
+  (6, 'In "Jingle All the Way," which action figure is Arnold Schwarzenegger desperate to buy?', 'Captain Jingle', 'Turbo-Man', 'Action Andy', 'Booster', 'B'),
+  (7, 'In "Home Alone," what nickname do the burglars Harry and Marv give themselves?', 'The Sticky Bandits', 'The Holiday Bandits', 'The Wet Bandits', 'The Night Bandits', 'C'),
+  (8, 'In "It''s a Wonderful Life," what happens every time a bell rings?', 'Someone falls in love', 'An angel gets his wings', 'A wish comes true', 'Santa takes off', 'B'),
+  (9, 'In "National Lampoon''s Christmas Vacation," what does Clark get instead of his Christmas bonus?', 'A fruitcake', 'A gift card', 'A company mug', 'A Jelly of the Month Club membership', 'D'),
+  (10, 'In "Elf," which of these is NOT one of the four main elf food groups?', 'Candy canes', 'Gingerbread', 'Candy corn', 'Syrup', 'B'),
+  -- Hard
+  (11, 'Who plays Ebenezer Scrooge in "The Muppet Christmas Carol"?', 'Michael Caine', 'Patrick Stewart', 'Bill Murray', 'Jim Carrey', 'A'),
+  (12, 'In "It''s a Wonderful Life," what is the name of George Bailey''s guardian angel?', 'Gabriel', 'Joseph', 'Clarence', 'Harry', 'C'),
+  (13, 'In "Home Alone," what is the name of the old gangster movie Kevin plays to scare people off?', 'Gangsters in Paradise', 'Guns of Christmas Eve', 'The Filthy Rotten Bandits', 'Angels with Filthy Souls', 'D'),
+  (14, 'In "Elf," which actor plays Buddy''s real father, Walter Hobbs?', 'Ed Asner', 'James Caan', 'Bob Newhart', 'Robert De Niro', 'B'),
+  (15, 'Who won an Oscar for playing Kris Kringle in the original 1947 "Miracle on 34th Street"?', 'Richard Attenborough', 'Jimmy Stewart', 'Edmund Gwenn', 'Bing Crosby', 'C')
 ) v(n, text, a, b, c, d, correct)
 where not exists (select 1 from trivia_private.questions);
 
