@@ -15,7 +15,7 @@ All pages share the Yeti art in `site/img/` and the falling snow in `site/snow.j
 
 ## Questions: Christmas movie trivia
 
-The game ships with 15 Christmas movie questions that get harder as you go: **1–5 easy, 6–10 medium, 11–15 hard**.
+The game ships with 15 Christmas movie questions that get harder as you go: **1–5 easy, 6 medium, 7–11 hard, 12–15 very hard**.
 To load them into an existing Supabase project, paste `supabase/christmas-movie-questions.sql` into **SQL Editor → New query → Run**.
 It replaces the current questions, and it only runs while the game is in the lobby or finished.
 You can still tweak any question afterwards with **✏️ Edit questions** on the host page.

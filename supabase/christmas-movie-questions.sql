@@ -1,6 +1,6 @@
 -- =====================================================================
 -- Christmas MOVIE trivia: 15 questions that get harder as the game goes on
---   1–5 easy · 6–10 medium · 11–15 hard
+--   1–5 easy · 6 medium · 7–11 hard · 12–15 very hard
 --
 -- Paste into Supabase → SQL Editor → New query → Run.
 -- It REPLACES all current questions. It only runs while the game is in the
@@ -25,16 +25,17 @@ begin
   (5, 'In "The Polar Express," where does the train take the children?', 'The North Pole', 'Santa''s workshop in Lapland', 'The South Pole', 'Toyland', 'A'),
   -- Medium
   (6, 'In "Jingle All the Way," which action figure is Arnold Schwarzenegger desperate to buy?', 'Captain Jingle', 'Turbo-Man', 'Action Andy', 'Booster', 'B'),
-  (7, 'In "Home Alone," what nickname do the burglars Harry and Marv give themselves?', 'The Sticky Bandits', 'The Holiday Bandits', 'The Wet Bandits', 'The Night Bandits', 'C'),
-  (8, 'In "It''s a Wonderful Life," what happens every time a bell rings?', 'Someone falls in love', 'An angel gets his wings', 'A wish comes true', 'Santa takes off', 'B'),
-  (9, 'In "National Lampoon''s Christmas Vacation," what does Clark get instead of his Christmas bonus?', 'A fruitcake', 'A gift card', 'A company mug', 'A Jelly of the Month Club membership', 'D'),
-  (10, 'In "Elf," which of these is NOT one of the four main elf food groups?', 'Candy canes', 'Gingerbread', 'Candy corn', 'Syrup', 'B'),
   -- Hard
-  (11, 'Who plays Ebenezer Scrooge in "The Muppet Christmas Carol"?', 'Michael Caine', 'Patrick Stewart', 'Bill Murray', 'Jim Carrey', 'A'),
-  (12, 'In "It''s a Wonderful Life," what is the name of George Bailey''s guardian angel?', 'Gabriel', 'Joseph', 'Clarence', 'Harry', 'C'),
-  (13, 'In "Home Alone," what is the name of the old gangster movie Kevin plays to scare people off?', 'Gangsters in Paradise', 'Guns of Christmas Eve', 'The Filthy Rotten Bandits', 'Angels with Filthy Souls', 'D'),
-  (14, 'In "Elf," which actor plays Buddy''s real father, Walter Hobbs?', 'Ed Asner', 'James Caan', 'Bob Newhart', 'Robert De Niro', 'B'),
-  (15, 'Who won an Oscar for playing Kris Kringle in the original 1947 "Miracle on 34th Street"?', 'Richard Attenborough', 'Jimmy Stewart', 'Edmund Gwenn', 'Bing Crosby', 'C');
+  (7, 'In "Elf," which New York department store does Buddy go to work at?', 'Macy''s', 'Gimbels', 'Saks Fifth Avenue', 'Bloomingdale''s', 'B'),
+  (8, 'In "Home Alone," which McCallister owns the pet tarantula that gets loose in the house?', 'Jeff', 'Fuller', 'Buzz', 'Uncle Frank', 'C'),
+  (9, 'In "Die Hard," what is the name of the villain played by Alan Rickman?', 'Simon Gruber', 'Karl Vreski', 'Theo', 'Hans Gruber', 'D'),
+  (10, 'In "It''s a Wonderful Life," what is the name of George Bailey''s hometown?', 'Bedford Falls', 'Pottersville', 'Bailey Park', 'Hadleyville', 'A'),
+  (11, 'In "Home Alone 2: Lost in New York," which hotel does Kevin check into?', 'The Waldorf Astoria', 'The Plaza Hotel', 'The Ritz-Carlton', 'The St. Regis', 'B'),
+  -- Very hard
+  (12, 'In "A Christmas Story," what message does Ralphie''s secret decoder ring finally reveal?', 'Be sure to drink your Ovaltine', 'You''ll shoot your eye out', 'Merry Christmas from Little Orphan Annie', 'Eat more Cream of Wheat', 'A'),
+  (13, 'In "National Lampoon''s Christmas Vacation," what is the name of Cousin Eddie''s dog?', 'Rusty', 'Bubba', 'Snots', 'Moose', 'C'),
+  (14, 'In "Scrooged," Bill Murray''s character Frank Cross is president of which TV network?', 'UBC', 'NBS', 'XBC', 'IBC', 'D'),
+  (15, 'Which future movie star played young Susan Walker in the original 1947 "Miracle on 34th Street"?', 'Shirley Temple', 'Natalie Wood', 'Judy Garland', 'Elizabeth Taylor', 'B');
 
   -- refresh the question count the host page and phones see
   perform trivia_private.set_state(q, phase) from public.game where id = 1;
