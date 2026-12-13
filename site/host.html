@@ -6,19 +6,21 @@
   <meta name="robots" content="noindex">
   <title>Host Controls</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" href="img/yeti-icon.png">
+  <link rel="apple-touch-icon" href="img/yeti-icon.png">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body class="player host">
   <header>
-    <div class="brand" id="brand">Christmas <span>Trivia</span></div>
+    <div class="brand" id="brand">Springs Studio <span>Trivia</span></div>
     <div class="chip">Host controls</div>
   </header>
 
   <main class="card">
     <!-- PIN -->
     <section id="vPin">
-      <img class="art" src="img/computer-hat.svg" alt="">
+      <img class="art" src="img/yeti-question.svg" alt="">
       <h1 class="center">Host sign-in</h1>
       <p class="sub center">Enter the Host PIN. It starts as <b>1225</b>. You can change it from the controls.</p>
       <form id="pinForm" autocomplete="off">
@@ -41,8 +43,8 @@
       <div class="bar"><div id="hBar"></div></div>
 
       <div id="hLobby" class="center hidden">
-        <img class="art" src="img/elf-laptop.svg" alt="">
-        <p class="sub">Players are joining. Start when everyone's in. Question 1 will appear on every phone instantly.</p>
+        <img class="art" src="img/yeti-laptop.svg" alt="">
+        <p class="sub">Yetis are joining. Start when everyone's in. Question 1 will appear on every phone instantly.</p>
       </div>
 
       <div id="hQuestion" class="hidden">
@@ -51,7 +53,7 @@
       </div>
 
       <div id="hEnded" class="center hidden">
-        <img class="art" src="img/elf-monitor.svg" alt="">
+        <img class="art" src="img/yeti-monitor.svg" alt="">
         <h2>Game over 🎉</h2>
         <p class="sub">The winner is on the big screen. To play again, use <b>Reset game</b> below.</p>
       </div>
@@ -100,7 +102,7 @@
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   document.title = cfg.TITLE + ' — Host';
-  $('brand').innerHTML = esc(cfg.TITLE).replace(/(\S+)$/, '<span>$1</span>');
+  $('brand').innerHTML = '<img class="brand-logo" src="img/yeti-logo.png" alt=""><span class="brand-text">' + esc(cfg.TITLE).replace(/(\S+)$/, '<span>$1</span>') + '</span>';
 
   let pin = sessionStorage.getItem('gmetHostPin') || '';
   let H = null;       // latest host status

@@ -3,15 +3,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0f3d2e">
-  <title>Christmas Trivia</title>
+  <meta name="theme-color" content="#33006F">
+  <title>Springs Studio Trivia</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" href="img/yeti-icon.png">
+  <link rel="apple-touch-icon" href="img/yeti-icon.png">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body class="player">
   <header>
-    <div class="brand" id="brand">Christmas <span>Trivia</span></div>
+    <div class="brand" id="brand">Springs Studio <span>Trivia</span></div>
     <div class="chip hidden" id="scoreChip">Score <b id="scoreNum">0</b></div>
   </header>
 
@@ -21,7 +23,7 @@
 
     <!-- Error -->
     <section id="vError" class="hidden center">
-      <img class="art" src="img/computer-hat.svg" alt="">
+      <img class="art" src="img/yeti-question.svg" alt="">
       <h2>Hmm, something's not right</h2>
       <p class="sub" id="errText"></p>
       <button class="btn secondary" onclick="location.reload()">Try again</button>
@@ -29,8 +31,8 @@
 
     <!-- Join -->
     <section id="vJoin" class="hidden">
-      <img class="art" src="img/elf-laptop.svg" alt="">
-      <h1 class="center">Welcome! 🎄</h1>
+      <img class="art" src="img/yeti-laptop.svg" alt="">
+      <h1 class="center">Welcome, Yeti!</h1>
       <p class="sub center">Enter your name to join. The host will put up one question at a time, so keep this page open.</p>
       <form id="joinForm" autocomplete="off">
         <label for="nameInput">Your name</label>
@@ -42,7 +44,7 @@
 
     <!-- Lobby -->
     <section id="vWait" class="hidden center">
-      <img class="art" src="img/elf-laptop.svg" alt="">
+      <img class="art" src="img/yeti-laptop.svg" alt="">
       <h2>You're in, <span id="waitName"></span>!</h2>
       <p class="sub">Hang tight. The first question will pop up here as soon as the host starts the game.</p>
       <div class="waiting"><span></span><span></span><span></span></div>
@@ -56,7 +58,7 @@
       <div class="options" id="qOptions"></div>
       <button class="btn" id="submitBtn" disabled>Lock in answer</button>
       <div class="locked hidden" id="qLocked">
-        <img src="img/elf-monitor.svg" alt="">
+        <img src="img/yeti-monitor.svg" alt="">
         <div><b>Answer locked in!</b><br>Waiting for the host to reveal the answer…<span class="sending hidden" id="sending">Sending…</span></div>
       </div>
       <div class="feedback hidden" id="qFeedback"></div>
@@ -65,11 +67,12 @@
 
     <!-- Game over -->
     <section id="vDone" class="hidden center">
-      <img class="art" src="img/elf-monitor.svg" alt="">
-      <h1>That's a wrap! 🎁</h1>
+      <img class="art" src="img/yeti-monitor.svg" alt="">
+      <h1>That's a wrap!</h1>
       <p class="sub" style="margin-bottom:0">Your final score</p>
       <div class="big-score"><span id="doneScore">0</span><small> / <span id="doneTotal">0</span></small></div>
       <p class="sub" id="doneRank" style="margin-top:16px">Check the big screen for the winner!</p>
+      <div class="tagline">Be a <b>powerful</b> Yeti</div>
     </section>
 
     <div class="center"><button class="link hidden" id="switchBtn">Not you? Switch player</button></div>
@@ -88,7 +91,7 @@
   const $ = id => document.getElementById(id);
 
   document.title = cfg.TITLE;
-  $('brand').innerHTML = esc(cfg.TITLE).replace(/(\S+)$/, '<span>$1</span>');
+  $('brand').innerHTML = '<img class="brand-logo" src="img/yeti-logo.png" alt=""><span class="brand-text">' + esc(cfg.TITLE).replace(/(\S+)$/, '<span>$1</span>') + '</span>';
 
   let me = load();      // { gameId, token, name, answers: { [q]: 'A' } }
   let S = null;         // latest game state

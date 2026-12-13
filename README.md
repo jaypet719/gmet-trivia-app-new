@@ -1,4 +1,4 @@
-# GMET Christmas Trivia: Supabase + Cloudflare version
+# Springs Studio Trivia (Home of the Yetis)
 
 Same game, same look, same host-led flow. The Google Sheet backend is replaced by a real database (Supabase), and the site is hosted on Cloudflare Pages.
 

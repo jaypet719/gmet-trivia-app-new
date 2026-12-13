@@ -5,22 +5,24 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Leaderboard</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" href="img/yeti-icon.png">
+  <link rel="apple-touch-icon" href="img/yeti-icon.png">
   <link rel="stylesheet" href="styles.css">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 </head>
 <body class="board">
   <div class="board-head">
-    <img class="board-art" src="img/elf-laptop.svg" alt="">
+    <img class="board-art logo" src="img/yeti-logo.png" alt="Springs Studio Yetis">
     <div class="board-title">
-      <h1 id="title">Christmas <span>Trivia</span></h1>
+      <div class="board-tag">Home of the Yetis</div>
+      <h1 id="title">Springs Studio <span>Trivia</span></h1>
       <div class="board-meta">
         <span class="status"><span class="dot closed" id="dot"></span><span id="statusText">Connecting…</span></span>
         <span class="sep">·</span>
         <span id="counts">0 players</span>
       </div>
     </div>
-    <img class="board-art small" src="img/computer-hat.svg" alt="">
     <div class="qr-box">
       <div id="qr"></div>
       <div class="cap">Scan to play</div>
@@ -31,9 +33,10 @@
   <div class="podium hidden" id="podium"></div>
   <div class="rest" id="rest"></div>
   <div class="empty hidden" id="empty">
-    <img src="img/elf-monitor.svg" alt="">
-    <div>Waiting for players to join… 🎄</div>
+    <img src="img/yeti-laptop.svg" alt="">
+    <div>Waiting for Yetis to join…</div>
   </div>
+  <div class="board-foot">Yetis may wander but are never lost · <b>Be a powerful Yeti</b></div>
   <div class="err hidden" id="err">Reconnecting…</div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
