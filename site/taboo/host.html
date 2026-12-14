@@ -74,20 +74,27 @@
     .ghead .tag { font-size: 12px; }
     .gpts { color: var(--muted); font-size: 13px; font-weight: 700; }
     .gitems { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; }
-    .clue .pts { font-family: var(--display); font-weight: 800; font-size: 14px; color: var(--muted); }
-    .clue.done .pts { color: var(--green-2); }
-    .clue {
-      display: flex; align-items: center; gap: 12px; width: 100%; text-align: left;
-      background: #fff; border: 2px solid var(--line); border-radius: 14px; padding: 12px 14px;
-      transition: background .15s, border-color .15s;
-    }
-    .clue:hover:not(:disabled) { border-color: var(--purple-2); }
+    .clue { display: flex; align-items: stretch; background: #fff; border: 2px solid var(--line); border-radius: 14px; overflow: hidden; transition: background .15s, border-color .15s; }
+    .clue:hover { border-color: var(--purple-2); }
+    .clue button { font: inherit; background: none; border: 0; color: inherit; }
+    .clue button:disabled { cursor: default; }
+    .clue .hit { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 12px 10px 12px 14px; text-align: left; }
     .clue .box { flex: none; width: 30px; height: 30px; border-radius: 9px; border: 2.5px solid var(--line); display: grid; place-items: center; font-weight: 900; color: #fff; font-size: 18px; }
     .clue .w { flex: 1; min-width: 0; font-family: var(--display); font-weight: 800; font-size: 19px; color: var(--ink); }
+    .clue .pts { font-family: var(--display); font-weight: 800; font-size: 14px; color: var(--muted); }
+    .clue .np { flex: none; width: 66px; border-left: 2px solid var(--line) !important; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 11px; font-weight: 800; letter-spacing: .3px; text-transform: uppercase; color: var(--red-2) !important; }
+    .clue .np .nb { width: 24px; height: 24px; border-radius: 7px; border: 2.5px solid #F1C4C8; display: grid; place-items: center; font-size: 14px; }
+    .clue .np:hover:not(:disabled) { background: #FDF1F2 !important; }
     .clue.done { background: var(--green-soft); border-color: #B9DD94; }
     .clue.done .box { background: var(--green); border-color: var(--green); }
     .clue.done .w { text-decoration: line-through; text-decoration-thickness: 2px; color: #4E6B33; }
-    .clue:disabled { cursor: default; }
+    .clue.done .pts { color: var(--green-2); }
+    .clue.nope { background: #FDECEE; border-color: #F1B9BF; }
+    .clue.nope .w { text-decoration: line-through; text-decoration-thickness: 2px; color: var(--red-2); }
+    .clue.nope .pts { text-decoration: line-through; }
+    .clue.nope .box { border-color: #F1C4C8; }
+    .clue.nope .np .nb { background: var(--red); border-color: var(--red); }
+    .clue.nope .np { border-left-color: #F1B9BF !important; }
     .cover { margin-top: 12px; border: 2px dashed var(--line); border-radius: 16px; padding: 34px 20px; text-align: center; color: var(--muted); }
     .cover img { width: 130px; display: block; margin: 0 auto 8px; }
     .foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
@@ -118,8 +125,9 @@
         <button class="btn" id="startBtn" type="submit" disabled>⏱ Start round</button>
       </form>
       <div id="liveBtns" class="hidden">
-        <button class="btn red" id="nopeBtn">✋ Nope</button>
-        <p class="hint">Tick a clue when the team guesses it: <b>Easy +1</b>, <b>Medium +2</b>, <b>Hard +3</b>. The points go straight onto the big screen. Untick to take them back.</p>
+        <p class="hint" style="margin-top:4px">Tick <b>✓</b> when the team guesses a clue: <b>Easy +1</b>, <b>Medium +2</b>, <b>Hard +3</b>, straight onto the big screen.<br><br>
+          Tick <b style="color:var(--red-2)">✋ Nope</b> if the clue-giver breaks a rule. The buzzer sounds and that clue is out, with no points.<br><br>
+          When every clue is marked, the round ends. Tap a mark again to undo a mistake.</p>
       </div>
       <div id="overBtns" class="hidden">
         <button class="btn purple" id="againBtn">🎁 Set up the next round</button>
@@ -228,14 +236,20 @@
         const pts = POINTS[t];
         return '<li class="group ' + t + '"><div class="ghead"><span class="tag ' + t + '">' + TIER_NAME[t] + '</span>' +
           '<span class="gpts">+' + pts + (pts === 1 ? ' point' : ' points') + ' each</span></div><div class="gitems">' +
-          items.map(([c, i]) =>
-            '<button class="clue' + (c.done ? ' done' : '') + '" data-i="' + i + '"' + (running ? '' : ' disabled') + '>' +
-            '<span class="box">' + (c.done ? '✓' : '') + '</span><span class="w">' + esc(c.w) + '</span><span class="pts">+' + pts + '</span></button>').join('') +
+          items.map(([c, i]) => {
+            const live = running && S.swept !== S.roundId;
+            return '<div class="clue' + (c.done ? ' done' : c.nope ? ' nope' : '') + '">' +
+              '<button class="hit" data-i="' + i + '" data-act="ok"' + (live && !c.nope ? '' : ' disabled') + ' title="Guessed">' +
+              '<span class="box">' + (c.done ? '✓' : '') + '</span><span class="w">' + esc(c.w) + '</span><span class="pts">+' + pts + '</span></button>' +
+              '<button class="np" data-i="' + i + '" data-act="nope"' + (live ? '' : ' disabled') + ' title="Nope: a rule was broken">' +
+              '<span class="nb">' + (c.nope ? '✋' : '') + '</span>Nope</button></div>';
+          }).join('') +
           '</div></li>';
       }).join('');
-      const got = S.dealt.filter(c => c.done);
-      $('clueCount').textContent = '· ' + got.length + ' of ' + S.dealt.length + ' guessed · ' +
-        got.reduce((n, c) => n + POINTS[c.tier], 0) + ' pts from clues';
+      const got = S.dealt.filter(c => c.done), nopes = S.dealt.filter(c => c.nope).length;
+      $('clueCount').textContent = (got.length === S.dealt.length ? '· 🎉 Clean sweep! ' : '· ') + got.length + ' guessed' +
+        (nopes ? ' · ' + nopes + (nopes === 1 ? ' nope' : ' nopes') : '') + ' · ' +
+        got.reduce((n, c) => n + POINTS[c.tier], 0) + ' pts';
     } else $('clueCount').textContent = '';
     $('deckInfo').textContent = left() + ' unused clues left';
   }
@@ -249,15 +263,28 @@
     send('start', { name });
     $('roundName').value = '';
   });
-  $('nopeBtn').addEventListener('click', () => send('nope'));
   $('againBtn').addEventListener('click', () => { send('again'); setTimeout(() => $('roundName').focus(), 100); });
   $('clues').addEventListener('click', e => {
-    const b = e.target.closest('.clue');
-    if (!b || b.disabled || !(B && B.running)) return;
-    const c = S.dealt[+b.dataset.i];
-    c.done = !c.done; save();
-    send(c.done ? 'pass' : 'unpass', { points: POINTS[c.tier] });   // tick adds the clue's points, untick takes them back
-    render();
+    const b = e.target.closest('button[data-act]');
+    if (!b || b.disabled || !(B && B.running) || S.swept === S.roundId) return;
+    const c = S.dealt[+b.dataset.i], pts = { points: POINTS[c.tier] };
+    if (b.dataset.act === 'ok') {
+      if (c.nope) return;                         // a Nope'd clue is out for the round
+      c.done = !c.done;
+      send(c.done ? 'pass' : 'unpass', pts);      // tick adds the clue's points, untick takes them back
+    } else {
+      if (c.nope) { c.nope = false; }             // undo a Nope (mistake)
+      else {
+        if (c.done) { c.done = false; send('unpass', pts); }   // it was ticked by mistake: take the points back
+        c.nope = true; send('nope');              // buzzer on the big screen; this clue can't score now
+      }
+    }
+    // every clue marked (guessed or Nope): end the round. All guessed = clean sweep celebration.
+    if (S.dealt.length && S.dealt.every(x => x.done || x.nope)) {
+      S.swept = S.roundId;
+      send('sweep', { clean: S.dealt.every(x => x.done) });
+    }
+    save(); render();
   });
   $('reshuffleBtn').addEventListener('click', () => {
     if (!confirm('Put every clue back in the deck and shuffle? Clues from earlier rounds can then come up again.')) return;

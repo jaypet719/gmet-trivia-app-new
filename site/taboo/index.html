@@ -193,6 +193,9 @@
     @keyframes bigpop { from { transform: scale(0); } }
     .end-card .unit { font-family: var(--display); font-size: clamp(22px, 2.6vw, 40px); color: var(--berry); font-weight: 700; margin: 0; }
     .end-card .big { margin-top: 3.5vh; }
+    .end-card .quip { font-family: var(--display); font-weight: 800; font-size: clamp(20px, 2.2vw, 34px); color: var(--pine); margin: 1.2vh 0 0; }
+    .overlay.sweep .end-card { box-shadow: 0 0 0 8px var(--gold), 0 30px 80px rgba(0,0,0,.45); }
+    .overlay.sweep .kicker { animation: dance .5s ease-in-out infinite alternate; display: inline-block; }
     #finalName { color: var(--pine); margin-top: 1.6vh; overflow-wrap: anywhere; }
 
     #confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 30; }
@@ -276,6 +279,7 @@
       <div class="unit" id="finalName"></div>
       <div class="final" id="finalScore">0</div>
       <p class="unit" id="finalUnit">points this round</p>
+      <p class="quip hidden" id="sweepQuip"></p>
       <button class="big" id="againBtn">🎁 Start another Game</button>
     </div>
   </div>
@@ -375,22 +379,41 @@
     tick();
   }
 
-  function finish(won) {
+  const SWEEP_QUIPS = [
+    'Santa is taking notes!', 'The elves are speechless!', 'That was sleigh-tastic!',
+    'Even the Grinch is impressed!', 'Rudolph says: nailed it!', 'Off the charts on the Nice List!',
+    'The Yetis are howling with joy!', 'Pure Christmas magic!',
+  ];
+  function finish(won, spareSecs, clean) {
+    if (won && clean === undefined) clean = true;
     if (!running) return;
+    const spare = won ? (spareSecs != null ? spareSecs : Math.max(0, Math.ceil((endAt - performance.now()) / 1000))) : 0;
     running = false;
     cancelAnimationFrame(raf);
     if (!won) render(0); else { $('clock').classList.remove('hurry'); document.body.classList.remove('hurry'); }
     $('nopeBtn').disabled = true; $('passBtn').disabled = true;
     rounds.push({ name: roundName, score: score, at: Date.now() });
     saveRounds(); drawRounds();
-    $('kicker').textContent = "⏰ Time's up! ⏰";
+    const sweep = won && clean;
+    $('kicker').textContent = sweep ? '🎉 Clean sweep! All 12 clues! 🎉' : won ? '🎄 Every clue played! 🎄' : "⏰ Time's up! ⏰";
     $('finalName').textContent = roundName;
     $('finalScore').textContent = score;
-    $('finalUnit').textContent = score === 1 ? 'point this round' : 'points this round';
+    $('finalUnit').textContent = (score === 1 ? 'point this round' : 'points this round') + (won ? ' · ' + fmt(spare) + ' to spare' : '');
+    $('sweepQuip').textContent = sweep ? SWEEP_QUIPS[Math.floor(Math.random() * SWEEP_QUIPS.length)] : '';
+    $('sweepQuip').classList.toggle('hidden', !sweep);
+    $('overlay').classList.toggle('sweep', !!sweep);
     $('overlay').classList.remove('hidden');
-    $('meta').textContent = 'Round over!';
-    audio.applause();
-    confetti.burst();
+    $('meta').textContent = sweep ? roundName + ' guessed every clue!' : won ? roundName + ' played every clue.' : 'Round over!';
+    if (sweep) {
+      audio.fanfare();                                   // Jingle Bells, then the crowd
+      setTimeout(() => { if (!$('overlay').classList.contains('hidden')) audio.applause(); }, 2600);
+      confetti.burst();
+      setTimeout(() => confetti.burst(), 1300);
+      setTimeout(() => confetti.burst(), 2600);
+    } else {
+      audio.applause();
+      confetti.burst();
+    }
     setTimeout(() => $('againBtn').focus(), 50);
   }
 
@@ -433,6 +456,7 @@
 
   /* ---------------- host window (taboo/host.html in another window of this browser) ---------------- */
   const bc = 'BroadcastChannel' in window ? new BroadcastChannel('springs-taboo') : null;
+  let sweeping = false;
   function secsLeft() {
     if (running) return Math.max(0, Math.ceil((endAt - performance.now()) / 1000));
     return $('overlay').classList.contains('hidden') ? ROUND_SECONDS : 0;
@@ -456,6 +480,15 @@
     else if (m.cmd === 'pass') pass(m.points);
     else if (m.cmd === 'unpass' && running) { score = Math.max(0, score - (m.points > 0 ? Math.min(3, Math.round(m.points)) : 1)); $('score').textContent = score; }
     else if (m.cmd === 'again' && !running) reset();
+    else if (m.cmd === 'sweep' && running && !sweeping) {
+      // every clue guessed: stop the clock now, celebrate once the last trumpet finishes
+      sweeping = true;
+      cancelAnimationFrame(raf);
+      const frozen = Math.max(0, Math.ceil((endAt - performance.now()) / 1000));
+      $('nopeBtn').disabled = true; $('passBtn').disabled = true;
+      const clean = m.clean !== false;
+      setTimeout(() => { sweeping = false; finish(true, frozen, clean); }, clean ? 900 : 1200);
+    }
     if (m.cmd && m.cmd !== 'hello') soundCheck();
     tell();
   };
@@ -578,7 +611,46 @@
       o.connect(g).connect(master); o.start(t); o.stop(t + 0.08);
     }
     function ready() { return !!ac && ac.state === 'running'; }
-    return { unlock, ready, buzzer, trumpet, applause, stopApplause, tick };
+
+    // ---- celebration: "Jingle Bells" on chimes with sleigh bells (same tune as the raffle) ----
+    function tone(freq, start, dur, vol, type) {
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type = type || 'triangle'; o.frequency.value = freq;
+      g.gain.setValueAtTime(0, start); g.gain.linearRampToValueAtTime(vol, start + 0.005);
+      g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+      o.connect(g).connect(master); o.start(start); o.stop(start + dur + 0.02);
+    }
+    function chime(freq, start, dur, vol) {
+      tone(freq, start, dur, vol, 'sine');
+      tone(freq * 2.76, start, dur * 0.35, vol * 0.35, 'sine');
+      tone(freq * 5.4, start, dur * 0.15, vol * 0.12, 'sine');
+    }
+    function bells(start, vol) {
+      for (let k = 0; k < 3; k++) {
+        const s = ac.createBufferSource(); s.buffer = noise;
+        const hp = ac.createBiquadFilter(); hp.type = 'bandpass'; hp.frequency.value = 7000 + Math.random() * 2500; hp.Q.value = 2.5;
+        const g = ac.createGain(); const t = start + k * 0.025;
+        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 0.004);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
+        s.connect(hp).connect(g).connect(master); s.start(t, Math.random() * 0.3); s.stop(t + 0.14);
+      }
+    }
+    function fanfare() {
+      unlock(); if (!ac || !noise) return;
+      const t0 = ac.currentTime + 0.05;
+      const s = ac.createBufferSource(); s.buffer = noise;         // a "whoomph" for the explosion
+      const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(2500, t0); lp.frequency.exponentialRampToValueAtTime(120, t0 + 0.45);
+      const g = ac.createGain(); g.gain.setValueAtTime(0.5, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.5);
+      s.connect(lp).connect(g).connect(master); s.start(t0); s.stop(t0 + 0.5);
+      const E = 659.25, G = 783.99, C = 523.25, D = 587.33;
+      const beat = 0.19, start = t0 + 0.25;
+      const tune = [[E, 1], [E, 1], [E, 2], [E, 1], [E, 1], [E, 2], [E, 1], [G, 1], [C, 1.5], [D, 0.5], [E, 4]];
+      let t = start;
+      tune.forEach(([f, b]) => { chime(f, t, Math.max(0.35, b * beat * 1.6), 0.22); t += b * beat; });
+      chime(C, t - 4 * beat, 1.6, 0.12);
+      for (let i = 0; i < 18; i++) bells(start + i * beat, i % 2 ? 0.1 : 0.18);
+    }
+    return { unlock, ready, buzzer, trumpet, applause, stopApplause, tick, fanfare };
   })();
 
   /* ---------------- confetti, ornaments & snowflakes ---------------- */
