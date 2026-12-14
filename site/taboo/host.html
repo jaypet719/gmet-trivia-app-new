@@ -67,7 +67,15 @@
     .tag.easy { background: var(--green-soft); color: #3D6B0A; }
     .tag.medium { background: #ECE3FA; color: var(--purple-2); }
     .tag.hard { background: #FBE3E5; color: var(--red-2); }
-    .clues { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }
+    .clues { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 14px; }
+    .group { border-radius: 16px; padding: 10px 12px 12px; }
+    .group.easy { background: #F3FAEC; } .group.medium { background: #F5F0FC; } .group.hard { background: #FDF1F2; }
+    .ghead { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+    .ghead .tag { font-size: 12px; }
+    .gpts { color: var(--muted); font-size: 13px; font-weight: 700; }
+    .gitems { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; }
+    .clue .pts { font-family: var(--display); font-weight: 800; font-size: 14px; color: var(--muted); }
+    .clue.done .pts { color: var(--green-2); }
     .clue {
       display: flex; align-items: center; gap: 12px; width: 100%; text-align: left;
       background: #fff; border: 2px solid var(--line); border-radius: 14px; padding: 12px 14px;
@@ -110,11 +118,8 @@
         <button class="btn" id="startBtn" type="submit" disabled>⏱ Start round</button>
       </form>
       <div id="liveBtns" class="hidden">
-        <div class="pair">
-          <button class="btn red" id="nopeBtn">✋ Nope</button>
-          <button class="btn" id="passBtn">✅ Pass</button>
-        </div>
-        <p class="hint">Tick a clue when the team guesses it. That adds the point on the big screen. Use <b>Pass</b> for a point that isn't on the list.</p>
+        <button class="btn red" id="nopeBtn">✋ Nope</button>
+        <p class="hint">Tick a clue when the team guesses it: <b>Easy +1</b>, <b>Medium +2</b>, <b>Hard +3</b>. The points go straight onto the big screen. Untick to take them back.</p>
       </div>
       <div id="overBtns" class="hidden">
         <button class="btn purple" id="againBtn">🎁 Set up the next round</button>
@@ -124,12 +129,11 @@
     <section class="card">
       <div class="listhead">
         <h2>Clues <span id="clueCount" style="color:var(--muted);font-weight:700;font-size:15px"></span></h2>
-        <div class="legend"><span class="tag easy">Easy</span><span class="tag medium">Medium</span><span class="tag hard">Hard</span></div>
+        <div class="legend"><span class="tag easy">Easy +1</span><span class="tag medium">Medium +2</span><span class="tag hard">Hard +3</span></div>
       </div>
       <div class="cover" id="cover"><img src="../img/yeti-laptop.svg" alt="">The clues appear here when the round starts.<br>Keep this window off the projector!</div>
       <ul class="clues hidden" id="clues"></ul>
       <div class="foot">
-        <button class="more hidden" id="moreBtn">+ 5 more clues</button>
         <span class="small" id="deckInfo"></span>
         <button class="ghost danger" id="reshuffleBtn">↻ Reshuffle all clues</button>
       </div>
@@ -141,9 +145,11 @@
 (function () {
   const $ = id => document.getElementById(id);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const PER_ROUND = 12;
+  const PER_TIER = 4;   // 4 easy + 4 medium + 4 hard = 12 clues a round
   const KEY = 'springsTaboo.host';
   const TIERS = ['easy', 'medium', 'hard'];
+  const POINTS = { easy: 1, medium: 2, hard: 3 };
+  const TIER_NAME = { easy: 'Easy', medium: 'Medium', hard: 'Hard' };
   const bc = 'BroadcastChannel' in window ? new BroadcastChannel('springs-taboo') : null;
 
   /* ---------- clue deck: one shuffled pile per difficulty, so every round gets a fair mix ---------- */
@@ -161,18 +167,17 @@
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
   function left() { return TIERS.reduce((n, t) => n + S.piles[t].length, 0); }
 
-  function deal(n) {
+  // Each round: 4 easy, 4 medium, 4 hard (12 total), grouped by difficulty.
+  function deal() {
     const batch = [];
-    for (let i = 0; i < n; i++) {
-      let tier = null;
-      for (let k = 0; k < 3; k++) {            // easy → medium → hard in turn, skipping an empty pile
-        const t = TIERS[(S.nextTier + k) % 3];
-        if (S.piles[t].length) { tier = t; S.nextTier = (TIERS.indexOf(t) + 1) % 3; break; }
+    TIERS.forEach(t => {
+      const all = (window.TABOO_CLUES || {})[t] || [];
+      for (let i = 0; i < PER_TIER && all.length; i++) {
+        if (!S.piles[t].length) S.piles[t] = shuffle(all);   // used them all: reshuffle that level
+        batch.push({ w: S.piles[t].pop(), tier: t, done: false });
       }
-      if (!tier) { S.piles = freshPiles(); i--; if (!left()) break; continue; }   // used them all: start the deck over
-      batch.push({ w: S.piles[tier].pop(), tier, done: false });
-    }
-    return shuffle(batch);                      // random order on screen
+    });
+    return batch;
   }
 
   /* ---------- big screen link ---------- */
@@ -184,7 +189,7 @@
     const wasRunning = B && B.running;
     B = m; lastSeen = Date.now();
     if (m.running && !wasRunning && m.roundId !== S.roundId) {   // a round started (from here or the big screen)
-      S.roundId = m.roundId; S.dealt = deal(PER_ROUND); save();
+      S.roundId = m.roundId; S.dealt = deal(); save();
     }
     render();
   };
@@ -216,13 +221,21 @@
     const show = (running || over) && S.dealt.length;
     $('cover').classList.toggle('hidden', !!show);
     $('clues').classList.toggle('hidden', !show);
-    $('moreBtn').classList.toggle('hidden', !running);
     if (show) {
-      $('clues').innerHTML = S.dealt.map((c, i) =>
-        '<li><button class="clue' + (c.done ? ' done' : '') + '" data-i="' + i + '"' + (running ? '' : ' disabled') + '>' +
-        '<span class="box">' + (c.done ? '✓' : '') + '</span><span class="w">' + esc(c.w) + '</span><span class="tag ' + c.tier + '">' + c.tier + '</span></button></li>').join('');
-      const got = S.dealt.filter(c => c.done).length;
-      $('clueCount').textContent = '· ' + got + ' of ' + S.dealt.length + ' guessed';
+      $('clues').innerHTML = TIERS.map(t => {
+        const items = S.dealt.map((c, i) => [c, i]).filter(([c]) => c.tier === t);
+        if (!items.length) return '';
+        const pts = POINTS[t];
+        return '<li class="group ' + t + '"><div class="ghead"><span class="tag ' + t + '">' + TIER_NAME[t] + '</span>' +
+          '<span class="gpts">+' + pts + (pts === 1 ? ' point' : ' points') + ' each</span></div><div class="gitems">' +
+          items.map(([c, i]) =>
+            '<button class="clue' + (c.done ? ' done' : '') + '" data-i="' + i + '"' + (running ? '' : ' disabled') + '>' +
+            '<span class="box">' + (c.done ? '✓' : '') + '</span><span class="w">' + esc(c.w) + '</span><span class="pts">+' + pts + '</span></button>').join('') +
+          '</div></li>';
+      }).join('');
+      const got = S.dealt.filter(c => c.done);
+      $('clueCount').textContent = '· ' + got.length + ' of ' + S.dealt.length + ' guessed · ' +
+        got.reduce((n, c) => n + POINTS[c.tier], 0) + ' pts from clues';
     } else $('clueCount').textContent = '';
     $('deckInfo').textContent = left() + ' unused clues left';
   }
@@ -237,20 +250,18 @@
     $('roundName').value = '';
   });
   $('nopeBtn').addEventListener('click', () => send('nope'));
-  $('passBtn').addEventListener('click', () => send('pass'));
   $('againBtn').addEventListener('click', () => { send('again'); setTimeout(() => $('roundName').focus(), 100); });
   $('clues').addEventListener('click', e => {
     const b = e.target.closest('.clue');
     if (!b || b.disabled || !(B && B.running)) return;
     const c = S.dealt[+b.dataset.i];
     c.done = !c.done; save();
-    send(c.done ? 'pass' : 'unpass');   // tick = +1 point, untick = take it back
+    send(c.done ? 'pass' : 'unpass', { points: POINTS[c.tier] });   // tick adds the clue's points, untick takes them back
     render();
   });
-  $('moreBtn').addEventListener('click', () => { S.dealt = S.dealt.concat(deal(5)); save(); render(); });
   $('reshuffleBtn').addEventListener('click', () => {
     if (!confirm('Put every clue back in the deck and shuffle? Clues from earlier rounds can then come up again.')) return;
-    S.piles = freshPiles(); S.nextTier = 0;
+    S.piles = freshPiles();
     if (!(B && (B.running || B.over))) S.dealt = [];
     save(); render();
   });

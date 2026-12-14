@@ -18,8 +18,8 @@ All pages share the Yeti art in `site/img/` and the falling snow in `site/snow.j
 1. On the laptop that runs the projector, open **Taboo** and click **🎛 Host controls**. The host window opens separately.
 2. Drag the big-screen Taboo window onto the projector, and keep the host window on the laptop screen. The projector must be set to **extend** the display, not mirror it, or everyone will see the clues.
 3. Click the big screen once so it can play sound. A **Click here once to turn on sound** button reminds you.
-4. In the host window, name the round and click **Start round**. Each round gets 12 clues, a shuffled mix of easy, medium and hard. **+ 5 more clues** adds more.
-5. Tick a clue when the team guesses it. That adds the point on the big screen. Untick it to take the point back. **Nope** and **Pass** work as before.
+4. In the host window, name the round and click **Start round**. Each round gets exactly 12 clues, grouped as 4 easy, 4 medium and 4 hard.
+5. Tick a clue when the team guesses it: **easy +1, medium +2, hard +3** points, added on the big screen straight away. Untick it to take the points back. **Nope** plays the buzzer. (The big screen's own Pass button still adds 1 point, for running Taboo without the host window.)
 
 Clues don't repeat until all 90 have been used, and **↻ Reshuffle all clues** starts over. Edit the list in `site/taboo/clues.js`.
 Both windows must be in the **same browser** on the same laptop.

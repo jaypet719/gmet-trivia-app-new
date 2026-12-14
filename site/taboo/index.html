@@ -255,7 +255,7 @@
         <h2>🎄 Round score</h2>
         <div class="rname" id="nowName"></div>
         <div id="score">0</div>
-        <div class="note">+1 for every Pass</div>
+        <div class="note">Easy +1 · Medium +2 · Hard +3</div>
       </div>
       <div class="rounds">
         <h3>Saved rounds</h3>
@@ -418,17 +418,17 @@
     const c = $('clock'); c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake');
   }
 
-  function pass() {
+  function pass(points) {
     if (!running) return;
     audio.trumpet();
-    score++;
+    score += points > 0 ? Math.min(3, Math.round(points)) : 1;
     const s = $('score'); s.textContent = score;
     s.classList.remove('bump'); void s.offsetWidth; s.classList.add('bump');
   }
 
   $('startBtn').addEventListener('click', start);
   $('nopeBtn').addEventListener('click', nope);
-  $('passBtn').addEventListener('click', pass);
+  $('passBtn').addEventListener('click', () => pass(1));
   $('againBtn').addEventListener('click', reset);
 
   /* ---------------- host window (taboo/host.html in another window of this browser) ---------------- */
@@ -453,8 +453,8 @@
       start();
     }
     else if (m.cmd === 'nope') nope();
-    else if (m.cmd === 'pass') pass();
-    else if (m.cmd === 'unpass' && running && score > 0) { score--; $('score').textContent = score; }
+    else if (m.cmd === 'pass') pass(m.points);
+    else if (m.cmd === 'unpass' && running) { score = Math.max(0, score - (m.points > 0 ? Math.min(3, Math.round(m.points)) : 1)); $('score').textContent = score; }
     else if (m.cmd === 'again' && !running) reset();
     if (m.cmd && m.cmd !== 'hello') soundCheck();
     tell();
