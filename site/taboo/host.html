@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Taboo Host Controls</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" href="../img/yeti-icon.png">
+  <style>
+    :root {
+      --purple: #33006F; --purple-2: #5B23A8; --lav: #EEE7F8; --line: #DED4EE;
+      --green: #5FA50A; --green-2: #4A8506; --green-soft: #E3F3D3;
+      --red: #C8323C; --red-2: #9E1F2A; --ink: #232328; --muted: #6B6A75;
+      --display: 'Montserrat', system-ui, sans-serif;
+      --body: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body {
+      font-family: var(--body); color: var(--ink); min-height: 100vh;
+      background: linear-gradient(180deg, #5A2BA3 0, #3F0D82 150px, var(--lav) 150px);
+    }
+    button { font: inherit; cursor: pointer; }
+    .hidden { display: none !important; }
+    header { max-width: 1100px; margin: 0 auto; padding: 18px 20px 0; display: flex; align-items: center; gap: 14px; color: #fff; }
+    header img { width: 56px; }
+    header h1 { font-family: var(--display); font-weight: 800; font-size: 24px; margin: 0; flex: 1; }
+    header h1 span { color: #7CC242; }
+    .link { color: #fff; text-decoration: none; font-weight: 700; font-size: 14px; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.3); border-radius: 999px; padding: 8px 14px; }
+
+    .conn { max-width: 1100px; margin: 10px auto 0; padding: 0 20px; color: rgba(255,255,255,.85); font-size: 14px; display: flex; align-items: center; gap: 8px; }
+    .conn i { width: 9px; height: 9px; border-radius: 50%; background: #F2C94C; display: inline-block; }
+    .conn.on i { background: #7CC242; }
+    .conn button { background: #fff; color: var(--purple); border: 0; border-radius: 999px; padding: 6px 12px; font-weight: 700; font-size: 13px; }
+
+    main { max-width: 1100px; margin: 16px auto 30px; padding: 0 20px; display: grid; grid-template-columns: 330px 1fr; gap: 18px; align-items: start; }
+    @media (max-width: 820px) { main { grid-template-columns: 1fr; } }
+    .card { background: #fff; border-radius: 20px; box-shadow: 0 10px 34px rgba(51,0,111,.14); padding: 18px; }
+    h2 { font-family: var(--display); font-weight: 800; color: var(--purple); margin: 0 0 10px; font-size: 19px; }
+
+    /* round panel */
+    .clock { text-align: center; background: var(--lav); border-radius: 16px; padding: 12px; }
+    .clock .t { font-family: var(--display); font-weight: 900; font-size: 56px; color: var(--purple); line-height: 1; font-variant-numeric: tabular-nums; }
+    .clock .lbl { font-size: 12px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); }
+    .clock.hurry { background: #2a0a0d; } .clock.hurry .t { color: #ffd34d; } .clock.hurry .lbl { color: #ffd34d; }
+    .score { display: flex; justify-content: space-between; align-items: baseline; margin: 12px 2px 4px; }
+    .score b { font-family: var(--display); font-size: 40px; color: var(--green); }
+    .score span { color: var(--muted); font-weight: 600; }
+    .rname { font-weight: 700; color: var(--purple); min-height: 1.3em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    label { display: block; font-weight: 700; margin: 4px 0 6px; font-size: 14px; }
+    input[type=text] { width: 100%; font-size: 17px; padding: 11px 13px; border: 2px solid var(--line); border-radius: 12px; outline: none; }
+    input[type=text]:focus { border-color: var(--purple-2); }
+    .btn { display: block; width: 100%; border: 0; border-radius: 14px; padding: 13px 14px; font-weight: 800; font-size: 17px; color: #fff; background: var(--green); margin-top: 10px; }
+    .btn:disabled { opacity: .45; cursor: default; }
+    .btn.red { background: var(--red); } .btn.purple { background: var(--purple); }
+    .btn.light { background: var(--lav); color: var(--purple); font-size: 15px; }
+    .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .pair .btn { margin-top: 10px; }
+    .hint { color: var(--muted); font-size: 13px; margin: 10px 2px 0; line-height: 1.45; }
+
+    /* clue list */
+    .listhead { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .legend { display: flex; gap: 10px; font-size: 13px; color: var(--muted); }
+    .tag { display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; padding: 3px 8px; border-radius: 99px; }
+    .tag.easy { background: var(--green-soft); color: #3D6B0A; }
+    .tag.medium { background: #ECE3FA; color: var(--purple-2); }
+    .tag.hard { background: #FBE3E5; color: var(--red-2); }
+    .clues { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }
+    .clue {
+      display: flex; align-items: center; gap: 12px; width: 100%; text-align: left;
+      background: #fff; border: 2px solid var(--line); border-radius: 14px; padding: 12px 14px;
+      transition: background .15s, border-color .15s;
+    }
+    .clue:hover:not(:disabled) { border-color: var(--purple-2); }
+    .clue .box { flex: none; width: 30px; height: 30px; border-radius: 9px; border: 2.5px solid var(--line); display: grid; place-items: center; font-weight: 900; color: #fff; font-size: 18px; }
+    .clue .w { flex: 1; min-width: 0; font-family: var(--display); font-weight: 800; font-size: 19px; color: var(--ink); }
+    .clue.done { background: var(--green-soft); border-color: #B9DD94; }
+    .clue.done .box { background: var(--green); border-color: var(--green); }
+    .clue.done .w { text-decoration: line-through; text-decoration-thickness: 2px; color: #4E6B33; }
+    .clue:disabled { cursor: default; }
+    .cover { margin-top: 12px; border: 2px dashed var(--line); border-radius: 16px; padding: 34px 20px; text-align: center; color: var(--muted); }
+    .cover img { width: 130px; display: block; margin: 0 auto 8px; }
+    .foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+    .foot .small { color: var(--muted); font-size: 13px; }
+    .ghost { background: none; border: 0; color: var(--purple-2); font-weight: 700; font-size: 14px; padding: 6px 0; }
+    .ghost.danger { color: var(--red); }
+    .more { background: var(--lav); color: var(--purple); border: 0; border-radius: 12px; padding: 10px 14px; font-weight: 800; }
+  </style>
+</head>
+<body>
+  <header>
+    <img src="../img/yeti-santa.svg" alt="">
+    <h1>Christmas Taboo <span>Host</span></h1>
+    <a class="link" href="rules.html" target="_blank" rel="noopener">📜 Rules ↗</a>
+  </header>
+  <div class="conn" id="conn"><i></i><span id="connText">Looking for the big screen…</span>
+    <button id="openBig" class="hidden">Open the big screen ↗</button></div>
+
+  <main>
+    <section class="card">
+      <h2>Round</h2>
+      <div class="clock" id="clock"><div class="lbl" id="clockLbl">Time left</div><div class="t" id="time">2:00</div></div>
+      <div class="score"><div class="rname" id="rname">No round yet</div><div><b id="score">0</b> <span>pts</span></div></div>
+
+      <form id="startForm" autocomplete="off">
+        <label for="roundName">Round name</label>
+        <input type="text" id="roundName" maxlength="40" placeholder="e.g. Team Yeti">
+        <button class="btn" id="startBtn" type="submit" disabled>⏱ Start round</button>
+      </form>
+      <div id="liveBtns" class="hidden">
+        <div class="pair">
+          <button class="btn red" id="nopeBtn">✋ Nope</button>
+          <button class="btn" id="passBtn">✅ Pass</button>
+        </div>
+        <p class="hint">Tick a clue when the team guesses it. That adds the point on the big screen. Use <b>Pass</b> for a point that isn't on the list.</p>
+      </div>
+      <div id="overBtns" class="hidden">
+        <button class="btn purple" id="againBtn">🎁 Set up the next round</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="listhead">
+        <h2>Clues <span id="clueCount" style="color:var(--muted);font-weight:700;font-size:15px"></span></h2>
+        <div class="legend"><span class="tag easy">Easy</span><span class="tag medium">Medium</span><span class="tag hard">Hard</span></div>
+      </div>
+      <div class="cover" id="cover"><img src="../img/yeti-laptop.svg" alt="">The clues appear here when the round starts.<br>Keep this window off the projector!</div>
+      <ul class="clues hidden" id="clues"></ul>
+      <div class="foot">
+        <button class="more hidden" id="moreBtn">+ 5 more clues</button>
+        <span class="small" id="deckInfo"></span>
+        <button class="ghost danger" id="reshuffleBtn">↻ Reshuffle all clues</button>
+      </div>
+    </section>
+  </main>
+
+<script src="clues.js"></script>
+<script>
+(function () {
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const PER_ROUND = 12;
+  const KEY = 'springsTaboo.host';
+  const TIERS = ['easy', 'medium', 'hard'];
+  const bc = 'BroadcastChannel' in window ? new BroadcastChannel('springs-taboo') : null;
+
+  /* ---------- clue deck: one shuffled pile per difficulty, so every round gets a fair mix ---------- */
+  function shuffle(a) {
+    a = a.slice();
+    for (let i = a.length - 1; i > 0; i--) { const r = new Uint32Array(1); crypto.getRandomValues(r); const j = r[0] % (i + 1); [a[i], a[j]] = [a[j], a[i]]; }
+    return a;
+  }
+  function freshPiles() { const p = {}; TIERS.forEach(t => p[t] = shuffle((window.TABOO_CLUES || {})[t] || [])); return p; }
+  let S = load();   // { piles, dealt: [{w, tier, done}], nextTier }
+  function load() {
+    try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.piles && Array.isArray(s.dealt)) return s; } catch (e) {}
+    return { piles: freshPiles(), dealt: [], nextTier: 0 };
+  }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+  function left() { return TIERS.reduce((n, t) => n + S.piles[t].length, 0); }
+
+  function deal(n) {
+    const batch = [];
+    for (let i = 0; i < n; i++) {
+      let tier = null;
+      for (let k = 0; k < 3; k++) {            // easy → medium → hard in turn, skipping an empty pile
+        const t = TIERS[(S.nextTier + k) % 3];
+        if (S.piles[t].length) { tier = t; S.nextTier = (TIERS.indexOf(t) + 1) % 3; break; }
+      }
+      if (!tier) { S.piles = freshPiles(); i--; if (!left()) break; continue; }   // used them all: start the deck over
+      batch.push({ w: S.piles[tier].pop(), tier, done: false });
+    }
+    return shuffle(batch);                      // random order on screen
+  }
+
+  /* ---------- big screen link ---------- */
+  let B = null, lastSeen = 0;   // latest state from the big screen
+  function send(cmd, extra) { if (bc) bc.postMessage(Object.assign({ cmd }, extra || {})); }
+  if (bc) bc.onmessage = e => {
+    const m = e.data;
+    if (!m || m.type !== 'state') return;
+    const wasRunning = B && B.running;
+    B = m; lastSeen = Date.now();
+    if (m.running && !wasRunning && m.roundId !== S.roundId) {   // a round started (from here or the big screen)
+      S.roundId = m.roundId; S.dealt = deal(PER_ROUND); save();
+    }
+    render();
+  };
+  setInterval(() => {
+    const on = Date.now() - lastSeen < 2500;
+    $('conn').classList.toggle('on', on);
+    $('connText').textContent = on ? 'Connected to the big screen' : 'Big screen not found. Open it in this same browser, then drag it to the projector.';
+    $('openBig').classList.toggle('hidden', on);
+    if (!on) send('hello');
+  }, 1000);
+  send('hello');
+  $('openBig').addEventListener('click', () => window.open('./', 'springsTabooBig'));
+
+  /* ---------- drawing ---------- */
+  function fmt(s) { const m = Math.floor(s / 60), r = s % 60; return m + ':' + String(r).padStart(2, '0'); }
+  function render() {
+    const running = !!(B && B.running), over = !!(B && B.over);
+    $('time').textContent = fmt(B ? B.left : 120);
+    $('clock').classList.toggle('hurry', running && B.left <= 30);
+    $('clockLbl').textContent = running && B.left <= 30 ? 'Hurry!' : over ? "Time's up" : 'Time left';
+    $('score').textContent = B ? B.score : 0;
+    $('rname').textContent = B && B.roundName ? B.roundName : 'No round yet';
+
+    $('startForm').classList.toggle('hidden', running || over);
+    $('liveBtns').classList.toggle('hidden', !running);
+    $('overBtns').classList.toggle('hidden', !over);
+    $('startBtn').disabled = !$('roundName').value.trim() || !B;
+
+    const show = (running || over) && S.dealt.length;
+    $('cover').classList.toggle('hidden', !!show);
+    $('clues').classList.toggle('hidden', !show);
+    $('moreBtn').classList.toggle('hidden', !running);
+    if (show) {
+      $('clues').innerHTML = S.dealt.map((c, i) =>
+        '<li><button class="clue' + (c.done ? ' done' : '') + '" data-i="' + i + '"' + (running ? '' : ' disabled') + '>' +
+        '<span class="box">' + (c.done ? '✓' : '') + '</span><span class="w">' + esc(c.w) + '</span><span class="tag ' + c.tier + '">' + c.tier + '</span></button></li>').join('');
+      const got = S.dealt.filter(c => c.done).length;
+      $('clueCount').textContent = '· ' + got + ' of ' + S.dealt.length + ' guessed';
+    } else $('clueCount').textContent = '';
+    $('deckInfo').textContent = left() + ' unused clues left';
+  }
+
+  /* ---------- actions ---------- */
+  $('roundName').addEventListener('input', render);
+  $('startForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const name = $('roundName').value.trim();
+    if (!name || !B) return;
+    send('start', { name });
+    $('roundName').value = '';
+  });
+  $('nopeBtn').addEventListener('click', () => send('nope'));
+  $('passBtn').addEventListener('click', () => send('pass'));
+  $('againBtn').addEventListener('click', () => { send('again'); setTimeout(() => $('roundName').focus(), 100); });
+  $('clues').addEventListener('click', e => {
+    const b = e.target.closest('.clue');
+    if (!b || b.disabled || !(B && B.running)) return;
+    const c = S.dealt[+b.dataset.i];
+    c.done = !c.done; save();
+    send(c.done ? 'pass' : 'unpass');   // tick = +1 point, untick = take it back
+    render();
+  });
+  $('moreBtn').addEventListener('click', () => { S.dealt = S.dealt.concat(deal(5)); save(); render(); });
+  $('reshuffleBtn').addEventListener('click', () => {
+    if (!confirm('Put every clue back in the deck and shuffle? Clues from earlier rounds can then come up again.')) return;
+    S.piles = freshPiles(); S.nextTier = 0;
+    if (!(B && (B.running || B.over))) S.dealt = [];
+    save(); render();
+  });
+
+  if (!bc) $('connText').textContent = 'This browser can\'t link windows. Please use Chrome, Edge or a recent Safari.';
+  render();
+})();
+</script>
+<script src="../snow.js" data-flakes="14" data-z="-1"></script>
+</body>
+</html>

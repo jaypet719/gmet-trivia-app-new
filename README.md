@@ -8,10 +8,21 @@
 | Trivia: big screen | `/leaderboard.html` | Projector: QR code to join, live scores |
 | Trivia: host | `/host.html` | Your controls (PIN-protected) |
 | Trivia: players | `/play.html` | What the QR code opens on phones |
-| **Taboo** | `/taboo/` | 2-minute round timer, Nope/Pass, saved round scores (`/taboo/rules.html` for the rules) |
+| **Taboo** | `/taboo/` | Big-screen round timer and scores. `/taboo/host.html` is the host window with the clue list (`/taboo/rules.html` for the rules) |
 | **Raffle** | `/raffle/` | Slot-machine name picker. Type or paste the names in with 📝 Names; they're saved in that browser |
 
 All pages share the Yeti art in `site/img/` and the falling snow in `site/snow.js`.
+
+## Taboo: host window and clues
+
+1. On the laptop that runs the projector, open **Taboo** and click **🎛 Host controls**. The host window opens separately.
+2. Drag the big-screen Taboo window onto the projector, and keep the host window on the laptop screen. The projector must be set to **extend** the display, not mirror it, or everyone will see the clues.
+3. Click the big screen once so it can play sound. A **Click here once to turn on sound** button reminds you.
+4. In the host window, name the round and click **Start round**. Each round gets 12 clues, a shuffled mix of easy, medium and hard. **+ 5 more clues** adds more.
+5. Tick a clue when the team guesses it. That adds the point on the big screen. Untick it to take the point back. **Nope** and **Pass** work as before.
+
+Clues don't repeat until all 90 have been used, and **↻ Reshuffle all clues** starts over. Edit the list in `site/taboo/clues.js`.
+Both windows must be in the **same browser** on the same laptop.
 
 ## Questions: Christmas movie trivia
 
