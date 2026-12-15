@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <script src="gate.js"></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#33006F">
@@ -51,6 +52,8 @@
     .newtab { font-size: 13px; color: var(--muted); margin-top: 8px; }
     .foot { text-align: center; margin-top: 34px; font-family: var(--display); font-weight: 800; text-transform: uppercase; letter-spacing: .8px; color: var(--pine); font-size: 15px; }
     .foot b { color: var(--green); }
+    .signout { text-align: center; margin-top: 14px; }
+    .signout button { background: none; border: 0; color: var(--muted); font: inherit; font-size: 14px; text-decoration: underline; cursor: pointer; padding: 6px 10px; }
   </style>
 </head>
 <body class="home">
@@ -96,6 +99,7 @@
   </main>
 
   <div class="foot">Yetis may wander but are never lost · <b>Be a powerful Yeti</b></div>
+  <div class="signout"><button type="button" onclick="GmetGate.signOut()">🔒 Lock this browser</button></div>
 
 <script src="snow.js" data-flakes="30"></script>
 </body>

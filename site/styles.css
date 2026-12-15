@@ -78,7 +78,7 @@ h2 { font-size: 23px; }
 .sub { color: var(--muted); margin: 0 0 20px; line-height: 1.5; }
 
 label { display: block; font-weight: 600; margin-bottom: 8px; }
-input[type=text] {
+input[type=text], input[type=password] {
   width: 100%;
   font-size: 18px;
   padding: 14px 16px;
@@ -87,7 +87,7 @@ input[type=text] {
   outline: none;
   background: #fff;
 }
-input[type=text]:focus { border-color: var(--pine-3); }
+input[type=text]:focus, input[type=password]:focus { border-color: var(--pine-3); }
 
 .btn {
   width: 100%;

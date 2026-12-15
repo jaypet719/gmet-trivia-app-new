@@ -4,12 +4,15 @@
 
 | Page | Address | What it is |
 |---|---|---|
+| Sign in | `/login.html` | Host PIN gate. Every page except `/play.html` sends you here first |
 | **Home** | `/` | Tiles for all three games |
 | Trivia: big screen | `/leaderboard.html` | Projector: QR code to join, live scores |
 | Trivia: host | `/host.html` | Your controls (PIN-protected) |
 | Trivia: players | `/play.html` | What the QR code opens on phones |
 | **Taboo** | `/taboo/` | Big-screen round timer and scores. `/taboo/host.html` is the host window with the clue list (`/taboo/rules.html` for the rules) |
 | **Raffle** | `/raffle/` | Slot-machine name picker. Type or paste the names in with 📝 Names; they're saved in that browser |
+
+**Host PIN gate:** every page except the trivia player page (`/play.html`) asks for the Host PIN first. It's the same PIN as Host controls, checked by Supabase, and the browser stays signed in for 12 hours. **🔒 Lock this browser** at the bottom of the home page signs out. To add the gate to a new page, put `<script src="gate.js"></script>` (or `../gate.js` in a subfolder) first inside `<head>`.
 
 All pages share the Yeti art in `site/img/` and the falling snow in `site/snow.js`.
 

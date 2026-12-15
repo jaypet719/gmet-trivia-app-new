@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#33006F">
+  <meta name="robots" content="noindex">
+  <title>Sign in · Springs Studio Christmas Games</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" href="img/yeti-icon.png">
+  <link rel="apple-touch-icon" href="img/yeti-icon.png">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .login {
+      min-height: 100dvh; display: grid; place-items: center; padding: 24px 18px;
+      background:
+        radial-gradient(circle at 15% 0%, rgba(124,194,66,.18), transparent 40%),
+        linear-gradient(180deg, #5A2BA3 0, #3F0D82 55%, var(--cream) 55%);
+    }
+    .login > :not(.snow) { position: relative; z-index: 1; }
+    .box { width: 100%; max-width: 400px; background: #fff; border-radius: 22px; box-shadow: 0 12px 40px rgba(51,0,111,.22); padding: 26px 24px 24px; text-align: center; border-top: 6px solid var(--green); }
+    .box img { width: 130px; margin: -70px auto 6px; display: block; filter: drop-shadow(0 8px 18px rgba(0,0,0,.25)); }
+    .box h1 { font-family: var(--display); font-weight: 800; color: var(--pine); font-size: 26px; margin: 0 0 4px; line-height: 1.1; }
+    .box h1 span { color: var(--green); }
+    .box p { color: var(--muted); margin: 0 0 18px; }
+    .box form { text-align: left; }
+    .box input { font-size: 20px; letter-spacing: 1px; }
+    .box .notice.bad { background: var(--berry-soft); color: var(--berry); }
+    .note { text-align: center; color: var(--muted); font-size: 13px; margin-top: 14px; }
+  </style>
+</head>
+<body>
+  <div class="login">
+    <main class="box">
+      <img src="img/yeti-santa.svg" alt="Springs Studio Yeti in a Santa hat">
+      <h1>Springs Studio <span>Christmas Games</span></h1>
+      <p>Hosts only. Enter the Host PIN to continue.</p>
+      <form id="f" autocomplete="off">
+        <label for="pin">Host PIN</label>
+        <input type="password" id="pin" required autocapitalize="off" autocorrect="off" spellcheck="false" autofocus>
+        <button class="btn" id="go" type="submit">Let me in</button>
+      </form>
+      <div class="notice hidden" id="msg" role="alert"></div>
+      <div class="note">Playing trivia? Scan the QR code on the big screen instead.</div>
+    </main>
+  </div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="api.js"></script>
+<script src="snow.js" data-flakes="30"></script>
+<script>
+(function () {
+  const $ = id => document.getElementById(id);
+  const HOURS = 12;
+
+  // Only follow ?next= to a page on this site.
+  function nextUrl() {
+    const n = new URLSearchParams(location.search).get('next') || '';
+    return (n.startsWith('/') && !n.startsWith('//') && !/login(\.html)?$/.test(n.split(/[?#]/)[0])) ? n : 'index.html';
+  }
+  function signedIn() {
+    try { const g = JSON.parse(localStorage.getItem('gmetGate') || 'null'); return !!(g && g.exp > Date.now()); }
+    catch (e) { return false; }
+  }
+  if (signedIn()) { location.replace(nextUrl()); return; }
+
+  function show(text, bad) {
+    $('msg').textContent = text;
+    $('msg').classList.toggle('bad', !!bad);
+    $('msg').classList.remove('hidden');
+  }
+
+  $('f').addEventListener('submit', async e => {
+    e.preventDefault();
+    const pin = $('pin').value.trim();
+    if (!pin) return;
+    if (!window.TriviaApi || !window.TriviaApi.isConfigured()) return show('This site isn\'t connected yet. Add your Supabase URL and key to config.js.', true);
+    $('go').disabled = true; $('go').textContent = 'Checking…'; $('msg').classList.add('hidden');
+    try {
+      const res = await window.TriviaApi.rpc('host_status', { p_pin: pin }, 2);
+      if (res && res.ok) {
+        localStorage.setItem('gmetGate', JSON.stringify({ exp: Date.now() + HOURS * 3600e3 }));
+        localStorage.setItem('gmetHostPin', pin);   // so Host controls doesn't ask again
+        location.replace(nextUrl());
+        return;
+      }
+      show('That PIN didn\'t match.', true);
+      $('pin').select();
+    } catch (err) {
+      show('Couldn\'t reach the server. Check the connection and try again.', true);
+    }
+    $('go').disabled = false; $('go').textContent = 'Let me in';
+  });
+})();
+</script>
+</body>
+</html>
